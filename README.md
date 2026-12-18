@@ -13,14 +13,14 @@ scheme:
 
 ## Reader guide
 
-| If you want to …                           | Start with                              | Then                                                                                |
-| ------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------- |
-| Read the scheme as code, next to the paper | `lhbts/scheme.py`                       | [Mapping to the paper](lhbts/README.md#mapping-to-the-paper)                        |
-| See how parameters and sizes are derived   | `lhbts/paper.py`, `tests/test_paper.py` | [Parameters](lhbts/README.md#parameters), [`parameters/`](parameters/README.md)     |
-| See the paper's running times              | [Results](#results) below               | [`bench-compare/README.md`](bench-compare/README.md): every N, conventions, caveats |
-| Read or audit the C core                   | [`c/README.md`](c/README.md)            | `c/lhbts.c` (the protocol), `c/ring.c`, `c/gauss.c`, `c/fips202.c`                  |
-| Check the C core against the reference     | `cd c && make test`                     | [What the checks cover](c/README.md#what-the-checks-cover)                          |
-| Reproduce the running times                | `python3 bench-compare/compare.py`      | [`bench-compare/README.md`](bench-compare/README.md#results)                        |
+| If you want to …                           | Start with                              | Then                                                                                                |
+| ------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Read the scheme as code, next to the paper | `lhbts/scheme.py`                       | [Mapping to the paper](lhbts/README.md#mapping-to-the-paper)                                        |
+| See how parameters and sizes are derived   | `lhbts/paper.py`, `tests/test_paper.py` | [Parameter derivation](lhbts/README.md#parameter-derivation), [`parameters/`](parameters/README.md) |
+| See the paper's running times              | [Results](#results) below               | [`bench-compare/README.md`](bench-compare/README.md): every N, conventions, caveats                 |
+| Read or audit the C core                   | [`c/README.md`](c/README.md)            | `c/lhbts.c` (the protocol), `c/ring.c`, `c/gauss.c`, `c/fips202.c`                                  |
+| Check the C core against the reference     | `cd c && make test`                     | [What the checks cover](c/README.md#what-the-checks-cover)                                          |
+| Reproduce the running times                | `python3 bench-compare/compare.py`      | [`bench-compare/README.md`](bench-compare/README.md#reproducing-tables-4-and-5-and-fig-5)           |
 
 **Names.** Identifiers and file names call the paper's L-HBTS (Fig. 3, with
 bit dropping) `lhbts_opt` or `opt`, a suffix kept from an earlier version of
@@ -100,7 +100,7 @@ python3 -m unittest discover -s tests       # the Python reference, under a minu
 python3 bench-compare/compare.py --lhbts-rows opt,opt-losses   # the paper's rows, default sessions, about 1.5 h
 ```
 
-The paper's run used more sessions; [`bench-compare/README.md`](bench-compare/README.md#results)
+The paper's run used more sessions; [`bench-compare/README.md`](bench-compare/README.md#reproducing-tables-4-and-5-and-fig-5)
 has its exact command. `bench-compare/compare.py` needs `git`, `make`, a C
 compiler and Go, and about 8 GB of free memory for Ringtail at N = 1024.
 Single-core timings are sensitive to background load: close other applications
