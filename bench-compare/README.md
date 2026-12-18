@@ -5,33 +5,18 @@ parameters of Tables 6 and 7), [Threshold Raccoon](https://github.com/masksign/e
 (EUROCRYPT 2024) and [Ringtail](https://github.com/daryakaviani/ringtail)
 (IEEE S&P 2025) on the same machine, one after another, with the same
 conventions. It drops every run whose signature does not verify, and records
-why. It produces the running times of the paper's Section 7.
+why. It produces the running times of the paper's Section 7 (Tables 4 and 5,
+Fig. 5).
 
-```sh
-python3 bench-compare/compare.py --lhbts-rows opt,opt-losses   # the paper's rows, N = 4 ... 1024
-python3 bench-compare/compare.py --parties 4,16,64             # minutes rather than hours
-python3 bench-compare/compare.py --only traccoon,ringtail --runs 4:20,16:20
-python3 bench-compare/compare.py --only lhbts-portable,lhbts-armv8-sha3 \
-    --lhbts-rows opt,opt-losses                                 # time only our rows
-```
+## Requirements
 
-`--lhbts-rows` picks the parameter rows of our core (default
-`opt,opt-losses,opt-losses-tA`). The paper reports `opt` and `opt-losses`;
-the script keeps the others:
-
-| Row             | Parameters                                  | In the paper   | Label in the tables       |
-| --------------- | ------------------------------------------- | -------------- | ------------------------- |
-| `opt`           | Table 6, Q_H = 2^60                         | Tables 4 and 5 | L-HBTS                    |
-| `opt-losses`    | Table 7 (with reduction losses), Q_H = 2^60 | Table 4        | L-HBTS, losses            |
-| `opt-tA`        | Table 6, Q_H ≤ t_A                          | not timed      | L-HBTS, Q_H ≤ t_A         |
-| `opt-losses-tA` | Table 7, Q_H ≤ t_A                          | not timed      | L-HBTS, losses, Q_H ≤ t_A |
-
-The script needs `git`, `make`, a C compiler, `python3` and Go, and about 8 GB
-of free memory for Ringtail at N = 1024 (it peaked at 5.5 GB). It works on
-Apple Silicon and Intel Macs and on Linux. The SHA3-instruction build of our
-core needs an ARM CPU with the SHA3 instructions, such as any Apple Silicon or
-AWS Graviton 3, and is skipped elsewhere. On x86-64, both other implementations
-use their AVX2 hashing, while ours has only the portable Keccak.
+- `git`, `make`, a C compiler, `python3` and Go.
+- About 8 GB of free memory for Ringtail at N = 1024 (it peaked at 5.5 GB).
+- macOS on Apple Silicon or Intel, or Linux. The SHA3-instruction build of our
+  core needs an ARM CPU with the SHA3 instructions, such as any Apple Silicon
+  or AWS Graviton 3, and is skipped elsewhere. On x86-64, both other
+  implementations use their AVX2 hashing, while ours has only the portable
+  Keccak.
 
 If `go` is not on the `PATH`, unpack an official Go toolchain into the tools
 directory, where the Go module and build caches are also kept:
@@ -40,38 +25,19 @@ directory, where the Go module and build caches are also kept:
 - elsewhere: `bench-compare/.tools/`;
 - `LHBTS_BENCH_TOOLS` overrides both.
 
+### The patches
+
 The script clones both projects at pinned commits into `third_party/`, applies
 the local patches in `patches/`, builds everything, and runs every N. The
 patches are not distributed with this repository (`patches/` is in
 `.gitignore`), and the script stops if one is missing; see
-[What the patches change](#what-the-patches-change) to recreate them. Its
-outputs, written after every step, go to `benchmark-results/comparison-<date>/`
-(or `--out`):
+[What the patches change](#what-the-patches-change) to recreate them. Neither
+patch changes any timed code.
 
-- `summary.md`: one table per N;
-- `results.json`: every run, with the dropped ones and their reasons, plus the
-  machine, compilers, commits and load averages;
-- `raw/`: each process's output (not committed; see `.gitignore`).
+## Reproducing Tables 4 and 5 and Fig. 5
 
-On an Apple M4, a run with the default session counts takes about 1.5 hours.
-Ringtail at N = 1024 alone takes about an hour: one run means 1,024 parties
-doing about 4 s of work each. The script keeps a Mac awake while it runs
-(`caffeinate -i`). To chain several runs, wrap them all in one
-`caffeinate -ims`, as in the command below: otherwise the Mac can fall asleep
-between them.
-
-## Results
-
-These are the running times of the paper's Section 7 (Tables 4 and 5, Fig. 5),
-at Q_H = 2^60. Apple M4 MacBook Air (Mac16,12, fanless), macOS 27.2.1, Apple
-clang 17, Go 1.26.11, on AC power, measured overnight on 2026-12-16 at commit
-`92d2492`. Two passes ran back to back under one `caffeinate`, so the machine
-could not sleep:
-
-- our core and Threshold Raccoon, with 100 verified sessions at each N up to
-  256 and 10 at N = 1024, in 5 hours;
-- then Ringtail, with 50, 50, 20, 4 and 2, in 2.5 hours. It gets fewer
-  sessions because one session at N = 1024 takes about an hour.
+The paper's run, from the repository root (5 hours for our core and Threshold
+Raccoon, then 2.5 hours for Ringtail, on an Apple M4):
 
 ```sh
 caffeinate -ims zsh -c '
@@ -84,29 +50,68 @@ python3 -u bench-compare/compare.py --only ringtail \
 '
 ```
 
-The run also timed the rows the paper does not report (`opt-tA` and
-`opt-losses-tA`); they are in `results.json` but not below. It also timed an
-earlier variant without bit dropping (row `base`), which the code no longer
-has; its `summary.md` labels that variant L-HBTS and the paper's scheme
-L-HBTSopt. The load average was 1.8–3.5 before every step. (`results.json`
-marks the tree as modified only because untracked result folders were
-present.)
+Shorter runs, with fewer sessions:
+
+```sh
+python3 bench-compare/compare.py --lhbts-rows opt,opt-losses   # the paper's parameters, N = 4 ... 1024: about 1.5 hours
+python3 bench-compare/compare.py --parties 4,16,64             # minutes rather than hours
+python3 bench-compare/compare.py --only traccoon,ringtail --runs 4:20,16:20
+python3 bench-compare/compare.py --only lhbts-portable,lhbts-armv8-sha3 \
+    --lhbts-rows opt,opt-losses                                 # time only our core
+```
+
+`--lhbts-rows` picks the parameters of our core (default
+`opt,opt-losses,opt-losses-tA`). The paper reports `opt` and `opt-losses`:
+
+| `--lhbts-rows`  | Parameters                                  | In the paper   | Label in the tables       |
+| --------------- | ------------------------------------------- | -------------- | ------------------------- |
+| `opt`           | Table 6, Q_H = 2^60                         | Tables 4 and 5 | L-HBTS                    |
+| `opt-losses`    | Table 7 (with reduction losses), Q_H = 2^60 | Table 4        | L-HBTS, losses            |
+| `opt-tA`        | Table 6, Q_H ≤ t_A                          | not timed      | L-HBTS, Q_H ≤ t_A         |
+| `opt-losses-tA` | Table 7, Q_H ≤ t_A                          | not timed      | L-HBTS, losses, Q_H ≤ t_A |
+
+Outputs, written after every step, go to `benchmark-results/comparison-<date>/`
+(or `--out`):
+
+- `summary.md`: one table per N;
+- `results.json`: every run, with the dropped ones and their reasons, plus the
+  machine, compilers, commits and load averages;
+- `raw/`: each process's output (not committed; see `.gitignore`).
+
+Ringtail at N = 1024 alone takes about an hour: one run means 1,024 parties
+doing about 4 s of work each. The script keeps a Mac awake while it runs
+(`caffeinate -i`). To chain several runs, wrap them all in one
+`caffeinate -ims`, as in the command above: otherwise the Mac can fall asleep
+between them. Single-core timings are sensitive to background load: close
+other applications and let any cloud sync finish first.
+
+Compare your `summary.md` with the results of the paper's run below, which are
+in `benchmark-results/comparison-2026-12-16/` (our core and Threshold Raccoon)
+and `benchmark-results/comparison-2026-12-16-ringtail/`.
+
+## Results of the paper's run
+
+Apple M4 MacBook Air (Mac16,12, fanless), macOS 27.2.1, Apple clang 17, Go
+1.26.11, on AC power, measured overnight on 2026-12-16 at commit `92d2492`,
+at Q_H = 2^60. Our core and Threshold Raccoon ran 100 verified sessions at each
+N up to 256 and 10 at N = 1024; Ringtail ran 50, 50, 20, 4 and 2, because one
+of its sessions at N = 1024 takes about an hour.
 
 ### Signing time per party
 
-Mean per party, T = N, every signature verified:
+Mean per party, T = N, every signature verified. For L-HBTS and Threshold
+Raccoon every round depends on the message, so all signing is online. For
+Ringtail, the figure in parentheses is its online part, Sign2 online; the rest
+(Sign1 and the Sign2 preprocessing) can run before the message is known.
 
-- **L-HBTS and Threshold Raccoon:** every round depends on the message, so all
-  signing is online.
-- **Ringtail:** the figure in parentheses is its online part, Sign2 online. The
-  rest (Sign1 and the Sign2 preprocessing) can run before the message is known.
-
-| Signing per party            | N = 4             | N = 16           | N = 64           | N = 256         | N = 1024        |
-| ---------------------------- | ----------------- | ---------------- | ---------------- | --------------- | --------------- |
-| L-HBTS, SHA3 instructions    | 1.57 ms           | 2.07 ms          | 3.79 ms          | 10.7 ms         | 38.9 ms         |
-| L-HBTS, portable             | 1.76 ms           | 2.59 ms          | 5.84 ms          | 18.5 ms         | 70.0 ms         |
-| Threshold Raccoon            | 1.45 ms           | 2.80 ms          | 8.16 ms          | 29.5 ms         | 122 ms          |
-| Ringtail                     | 66.8 ms (2.48 ms) | 104 ms (7.78 ms) | 268 ms (28.1 ms) | 936 ms (110 ms) | 3.64 s (436 ms) |
+| Signing per party              | N = 4             | N = 16           | N = 64           | N = 256         | N = 1024        |
+| ------------------------------ | ----------------- | ---------------- | ---------------- | --------------- | --------------- |
+| L-HBTS, SHA3 instructions      | 1.57 ms           | 2.07 ms          | 3.79 ms          | 10.7 ms         | 38.9 ms         |
+| L-HBTS, portable               | 1.76 ms           | 2.59 ms          | 5.84 ms          | 18.5 ms         | 70.0 ms         |
+| L-HBTS, losses, SHA3 instr.    | 3.21 ms           | 3.92 ms          | 7.23 ms          | 19.4 ms         | 71.5 ms         |
+| L-HBTS, losses, portable       | 3.60 ms           | 4.80 ms          | 10.4 ms          | 31.7 ms         | 121 ms          |
+| Threshold Raccoon              | 1.45 ms           | 2.80 ms          | 8.16 ms          | 29.5 ms         | 122 ms          |
+| Ringtail                       | 66.8 ms (2.48 ms) | 104 ms (7.78 ms) | 268 ms (28.1 ms) | 936 ms (110 ms) | 3.64 s (436 ms) |
 
 ### Details at N = T = 1024
 
@@ -118,12 +123,14 @@ Rounds per party are listed in protocol order:
 
 KeyGen is the dealer's total, with total ÷ N in parentheses.
 
-| At N = T = 1024              | Rounds per party            | Combine | Verify  | KeyGen (÷ N)     |
-| ---------------------------- | --------------------------- | ------- | ------- | ---------------- |
-| L-HBTS, SHA3 instructions    | 1.59 ms + 37.3 ms           | 3.41 ms | 66.8 µs | 4.89 s (4.78 ms) |
-| L-HBTS, portable             | 1.74 ms + 68.2 ms           | 3.44 ms | 73.4 µs | 4.90 s (4.78 ms) |
-| Threshold Raccoon            | 21.7 ms + 22.9 ms + 76.9 ms | 11.1 ms | 170 µs  | 2.01 s (1.96 ms) |
-| Ringtail                     | 1.07 s + 2.13 s + 436 ms    | 1.68 ms | 622 µs  | 434 ms (424 µs)  |
+| At N = T = 1024                | Rounds per party            | Combine | Verify  | KeyGen (÷ N)     |
+| ------------------------------ | --------------------------- | ------- | ------- | ---------------- |
+| L-HBTS, SHA3 instructions      | 1.59 ms + 37.3 ms           | 3.41 ms | 66.8 µs | 4.89 s (4.78 ms) |
+| L-HBTS, portable               | 1.74 ms + 68.2 ms           | 3.44 ms | 73.4 µs | 4.90 s (4.78 ms) |
+| L-HBTS, losses, SHA3 instr.    | 3.26 ms + 68.2 ms           | 7.16 ms | 160 µs  | 9.28 s (9.06 ms) |
+| L-HBTS, losses, portable       | 3.49 ms + 117 ms            | 7.26 ms | 174 µs  | 9.28 s (9.06 ms) |
+| Threshold Raccoon              | 21.7 ms + 22.9 ms + 76.9 ms | 11.1 ms | 170 µs  | 2.01 s (1.96 ms) |
+| Ringtail                       | 1.07 s + 2.13 s + 436 ms    | 1.68 ms | 622 µs  | 434 ms (424 µs)  |
 
 ### How to read these numbers
 
@@ -134,71 +141,14 @@ KeyGen is the dealer's total, with total ÷ N in parentheses.
 - **Verify:** ours and Ringtail's take a public key with A already expanded.
   Threshold Raccoon's includes expanding A, which is why the paper lists it
   separately, as Ver^A.
-- **Repetitions:** for our core and Threshold Raccoon, 100 verified runs for
-  each N from 4 to 256 and 10 for N = 1024; for Ringtail, 50, 50, 20, 4 and 2.
-  Threshold Raccoon needed 496 attempts to get its 410 verified runs: 67 failed
-  to decode their signature (the decoder bug described below), and 19 failed
-  Combine's norm bound. Every session of L-HBTS verified, and so did every
-  Ringtail run.
-- **Sessions at N = 1024:** each figure there averages over the 1,024 parties
-  of each session, and over 10 sessions for our core and Threshold Raccoon and
-  2 for Ringtail. Combine and Verify are one measurement per session, and vary
-  the most between runs: Ringtail's Combine took 1.29 ms and 2.07 ms in its two
-  sessions.
-- **Data:** `benchmark-results/comparison-2026-12-16/` (our core and Threshold
-  Raccoon) and `comparison-2026-12-16-ringtail/` each have `results.json`
-  (every run, the dropped ones with their reasons, and the load average before
-  every measurement) and `summary.md`. The per-process logs in their `raw/`
-  folders are not committed.
-- **Published numbers are not comparable:** the papers measured other
-  machines. Ringtail's paper (Table 4, an AWS c5.4xlarge) reports 4.72 s of
-  signing per party at t = 1024, 794 ms of it online. Threshold Raccoon's
-  (Table 2, an i7-12700 at a fixed 2.1 GHz) gives 256 ms per signer at
-  T = 1024. Compare only numbers measured on one machine, such as the tables
-  above.
+- **Reduction losses:** the rows with losses come from the same run, at
+  Q_H = 2^60 with the Table 7 parameters (the paper's Table 4), so they compare
+  directly with the Threshold Raccoon and Ringtail figures; see
+  [What the losses cost](#what-the-losses-cost).
 
-## Results with reduction losses
+## Technical details
 
-From the same run as the tables above, at Q_H = 2^60 (Table 7 parameters; the
-paper's Table 4), so the rows with losses compare directly with the Threshold
-Raccoon and Ringtail figures there. Every session verified.
-
-### Signing time per party, with and without losses
-
-Mean per party, T = N; all signing is online.
-
-| Signing per party              | N = 4   | N = 16  | N = 64  | N = 256 | N = 1024 |
-| ------------------------------ | ------- | ------- | ------- | ------- | -------- |
-| L-HBTS, losses, portable       | 3.60 ms | 4.80 ms | 10.4 ms | 31.7 ms | 121 ms   |
-| L-HBTS, losses, SHA3 instr.    | 3.21 ms | 3.92 ms | 7.23 ms | 19.4 ms | 71.5 ms  |
-| L-HBTS, portable               | 1.76 ms | 2.59 ms | 5.84 ms | 18.5 ms | 70.0 ms  |
-| L-HBTS, SHA3 instr.            | 1.57 ms | 2.07 ms | 3.79 ms | 10.7 ms | 38.9 ms  |
-| Threshold Raccoon (no losses)  | 1.45 ms | 2.80 ms | 8.16 ms | 29.5 ms | 122 ms   |
-
-### Details at N = T = 1024, with losses
-
-| At N = T = 1024                 | Rounds per party  | Combine | Verify  | KeyGen (÷ N)     |
-| ------------------------------- | ----------------- | ------- | ------- | ---------------- |
-| L-HBTS, losses, portable        | 3.49 ms + 117 ms  | 7.26 ms | 174 µs  | 9.28 s (9.06 ms) |
-| L-HBTS, losses, SHA3 instr.     | 3.26 ms + 68.2 ms | 7.16 ms | 160 µs  | 9.28 s (9.06 ms) |
-| L-HBTS, portable (no losses)    | 1.74 ms + 68.2 ms | 3.44 ms | 73.4 µs | 4.90 s (4.78 ms) |
-
-### What the losses cost
-
-- **Signing:** 1.7–2.0× the row without losses, with either Keccak. The factor
-  is largest at small N, where Sign1 dominates. With portable Keccak at
-  N = 1024, that is 121 ms per party, against 122 ms for Threshold Raccoon
-  (whose parameters do not account for reduction losses) and 3.64 s for
-  Ringtail (436 ms online).
-- **Sign1:** with portable Keccak, 3.3–3.5 ms, up from 1.6–1.7 ms. It is mostly
-  exact Gaussian sampling, of 9,216–9,984 nonce coefficients instead of
-  4,864–5,376.
-- **Sign2 at N = 1024:** 1.7–1.8×. Each of the 2(N − 1) pairwise masks has
-  m + 1 = 15 polynomials instead of 11, and the first-round transcript every
-  party hashes is 2.4× larger (15.4 KB per party instead of 6.4 KB).
-- **Verify:** 135–174 µs, 2.2–2.5× the rows without losses.
-
-## Conventions
+### Conventions
 
 |            | L-HBTS (`c/bench.c`)                    | Threshold Raccoon (`xtest`)           | Ringtail (`main.go l`)                 |
 | ---------- | --------------------------------------- | ------------------------------------- | -------------------------------------- |
@@ -217,8 +167,9 @@ Common to all three:
   then over parties. Combine and Verify are means over runs.
 - **Repetitions:** by default, the same number of timed runs for all three: 5,
   5, 5, 2 and 1 for N = 4, 16, 64, 256 and 1024, as `c/bench.c` uses (`--runs`
-  changes it; the paper's run used more, see [Results](#results)). Ringtail's
-  paper averages 100 executions, which is affordable here only for small N.
+  changes it; the paper's run used more, see
+  [Results of the paper's run](#results-of-the-papers-run)). Ringtail's paper
+  averages 100 executions, which is affordable here only for small N.
 - **Warm-up:** every process first spins for 0.3 s, so the core has left its
   idle state. Runs with N <= 64 are preceded by one discarded run (an extra
   `xtest` process, an extra Ringtail iteration, or `c/bench.c`'s own warm-up
@@ -235,7 +186,50 @@ Common to all three:
     checks, hashing the round-1 messages, the full-rank test) do not depend on
     the message (Ringtail paper, Sec. 4.3).
 
-## What the patches change
+### What the losses cost
+
+- **Signing:** 1.7–2.0× the row without losses, with either Keccak. The factor
+  is largest at small N, where Sign1 dominates. With portable Keccak at
+  N = 1024, that is 121 ms per party, against 122 ms for Threshold Raccoon
+  (whose parameters do not account for reduction losses) and 3.64 s for
+  Ringtail (436 ms online).
+- **Sign1:** with portable Keccak, 3.3–3.5 ms, up from 1.6–1.7 ms. It is mostly
+  exact Gaussian sampling, of 9,216–9,984 nonce coefficients instead of
+  4,864–5,376.
+- **Sign2 at N = 1024:** 1.7–1.8×. Each of the 2(N − 1) pairwise masks has
+  m + 1 = 15 polynomials instead of 11, and the first-round transcript every
+  party hashes is 2.4× larger (15.4 KB per party instead of 6.4 KB).
+- **Verify:** 135–174 µs, 2.2–2.5× the rows without losses.
+
+### Notes on the paper's run
+
+- **Two passes** ran back to back under one `caffeinate`, so the machine could
+  not sleep: our core and Threshold Raccoon in 5 hours, then Ringtail in 2.5
+  hours. The load average was 1.8–3.5 before every step.
+- **Failed runs:** Threshold Raccoon needed 496 attempts to get its 410
+  verified runs: 67 failed to decode their signature (the decoder bug described
+  under [Caveats](#caveats)), and 19 failed Combine's norm bound. Every session
+  of L-HBTS verified, and so did every Ringtail run.
+- **Sessions at N = 1024:** each figure there averages over the 1,024 parties
+  of each session, and over 10 sessions for our core and Threshold Raccoon and
+  2 for Ringtail. Combine and Verify are one measurement per session, and vary
+  the most between runs: Ringtail's Combine took 1.29 ms and 2.07 ms in its two
+  sessions.
+- **Other parameters timed:** the run also timed the parameters the paper does
+  not report (`opt-tA` and `opt-losses-tA`); they are in `results.json` but not
+  above. It also timed an earlier variant without bit dropping (`base`), which
+  the code no longer has; its `summary.md` labels that variant L-HBTS and the
+  paper's scheme L-HBTSopt.
+- `results.json` marks the tree as modified only because untracked result
+  folders were present.
+- **Published numbers are not comparable:** the papers measured other
+  machines. Ringtail's paper (Table 4, an AWS c5.4xlarge) reports 4.72 s of
+  signing per party at t = 1024, 794 ms of it online. Threshold Raccoon's
+  (Table 2, an i7-12700 at a fixed 2.1 GHz) gives 256 ms per signer at
+  T = 1024. Compare only numbers measured on one machine, such as the tables
+  above.
+
+### What the patches change
 
 Neither patch changes any timed code. The patch files are not distributed with
 this repository. To recreate one, make the changes below in a checkout at the
@@ -251,7 +245,7 @@ pinned commit (see `PINNED` in `compare.py`) and save its `git diff` as
   iteration, with its per-party means and its verification result, so failed
   iterations can be dropped. It also spins for 0.3 s first.
 
-## Caveats
+### Caveats
 
 - **No x86 vector hashing on ARM:** both other implementations lose their
   AVX2 Keccak or BLAKE3 code on ARM. Threshold Raccoon then runs its portable
