@@ -141,16 +141,28 @@ def parse_args(argv):
     return parser.parse_args(argv)
 
 
+def estimator_git(estimator, *args):
+    """Run a git query in the estimator checkout; a missing or non-git directory is a usage error."""
+    if not estimator.is_dir():
+        raise ValueError(f'No lattice estimator checkout at {estimator}; set --estimator')
+    try:
+        return subprocess.check_output(['git', '-C', str(estimator), *args], text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        raise ValueError(f'{estimator} is not a git checkout of the lattice estimator; '
+                         f'clone it and check out {ESTIMATOR_COMMIT}') from None
+
+
 def main(argv=None):
     args = parse_args(argv)
     estimator = Path(args.estimator).resolve()
     if args.command == '_paper_row':
         write_json(args.out, paper_row(read_json(args.settings), args.row, estimator))
         return 0
-    commit = subprocess.check_output(['git', '-C', str(estimator), 'rev-parse', 'HEAD'], text=True).strip()
+    commit = estimator_git(estimator, 'rev-parse', 'HEAD')
     if commit != ESTIMATOR_COMMIT:
         raise ValueError(f'The paper requires estimator commit {ESTIMATOR_COMMIT}; got {commit}')
-    if subprocess.check_output(['git', '-C', str(estimator), 'status', '--porcelain'], text=True).strip():
+    if estimator_git(estimator, 'status', '--porcelain'):
         raise ValueError('The pinned estimator checkout must be clean')
     if not shutil.which('sage'):
         raise RuntimeError('Install SageMath before starting this workflow')
