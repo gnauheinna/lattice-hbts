@@ -65,8 +65,8 @@ def tau_inf(variance, count, dim, t) -> Fraction:
 
 @dataclass(frozen=True)
 class Bounds:
-    # Euclidean limits for the response and optimized final nonce block;
-    # hint is a coefficientwise absolute limit. Unused base limits are zero.
+    # Euclidean limits for the response and the final nonce block;
+    # hint is a coefficientwise absolute limit.
     response: int
     nonce2: int
     hint: int
@@ -86,18 +86,17 @@ class Parameters:
     # Number of +/-1 coefficients in the otherwise-zero challenge polynomial.
     challenge_weight: int
     # Integer variance parameters v (width sqrt(2 pi v)) of the secret key s,
-    # the nonce blocks (r0, r1), and the optimized final nonce block r2; the
-    # base construction samples r2 with nonce_variance. Decimal strings, so
-    # values above 2**53 survive JSON in any language.
+    # the nonce blocks (r0, r1), and the final nonce block r2. Decimal
+    # strings, so values above 2**53 survive JSON in any language.
     secret_variance: str
     nonce_variance: str
     nonce2_variance: str
-    # Optimized bit dropping: each commitment (nu1), then the aggregate (nu2).
+    # Bit dropping: each commitment (nu1), then the aggregate (nu2).
     nu1: int
     nu2: int
     seed_bytes: int = 32
-    # Optimized public-key rounding (the paper's nu_pk): the key publishes
-    # t_hat = round(t, nu_pk) mod q_{nu_pk}. The base construction ignores it.
+    # Public-key rounding (the paper's nu_pk): the key publishes
+    # t_hat = round(t, nu_pk) mod q_{nu_pk}.
     nu_pk: int = 0
     # Theorem 4.2's kappa_cor: each fresh-randomness tail event fails with
     # probability at most 2**-kappa_cor (t_cor = kappa_cor * ln 2).
@@ -143,17 +142,16 @@ class Parameters:
             if rounded_modulus(self.modulus, nu) < 2:
                 raise ValueError("rounded modulus must be >= 2")
 
-    def bounds(self, optimized: bool) -> Bounds:
+    def bounds(self) -> Bounds:
         """Verification bounds of Table 2 / Theorem 4.2, rounded up to integers.
 
         Exact rational arithmetic throughout, with pi and every square root
         and logarithm bounded above. Honest signatures exceed them with
-        probability at most 2**-Ds + 2**-kappa_cor (base) or
-        2**-Ds + 3 * 2**-kappa_cor (optimized). They certify correctness, not
+        probability at most 2**-Ds + 3 * 2**-kappa_cor. They certify correctness, not
         LWE/MSIS hardness or the security proof's query-budget conditions.
         """
         if self.coarse_bounds:
-            return self._coarse_bounds(optimized)
+            return self._coarse_bounds()
         # Use N rather than the actual signer count, so the bounds cover every
         # authorized signer set (tau_2 and tau_inf increase with the count).
         ds = self.degree * (self.rows + self.cols)
@@ -164,8 +162,6 @@ class Parameters:
         # on the key event ||s|| <= sigma_sk * sqrt(Ds) of Lemma 2.7 (3),
         # with sigma_sk**2 = 2 pi v_sk.
         key = sqrt_up(self.challenge_weight**2 * 2 * PI_UPPER * vk * ds)
-        if not optimized:
-            return Bounds(ceil(tau2(vr, n, ds + self.degree, t) + key), 0, 0)
         e1, e2, epk = (1 << self.nu1) - 1, (1 << self.nu2) - 1, (1 << self.nu_pk) - 1
         key_error = self.challenge_weight * epk  # ||c * e_pk||_inf
         response = (tau2(vr, n, ds, t) + key
@@ -175,7 +171,7 @@ class Parameters:
                     / (1 << self.nu2)) + 1                                     # (6)
         return Bounds(ceil(response), ceil(nonce2), hint)
 
-    def _coarse_bounds(self, optimized: bool) -> Bounds:
+    def _coarse_bounds(self) -> Bounds:
         """Coarser cutoffs, used by an earlier parameter search before
         Theorem 4.2: Lemma 2.7 (3), so ||sum of k samples|| <= s * sqrt(k D)
         except with probability 2**-D, and the hint bounded through the
@@ -185,11 +181,6 @@ class Parameters:
         ds = self.degree * (self.rows + self.cols)
         vr, vk = int(self.nonce_variance), int(self.secret_variance)
         secret_term = ceil_sqrt(self.challenge_weight**2 * 2 * PI_UPPER * vk * ds)
-        if not optimized:
-            # Base responses include the extra degree-coefficient r2 block
-            # under the same nonce variance as r0 and r1.
-            b = ceil_sqrt(2 * PI_UPPER * vr * self.parties * (ds + self.degree)) + secret_term
-            return Bounds(b, 0, 0)
         b = ceil_sqrt(2 * PI_UPPER * vr * self.parties * ds) + secret_term
         # Account for the first-round, second-round, and public-key rounding
         # errors in reconstructed z0. The key error enters as c*e_pk, whose

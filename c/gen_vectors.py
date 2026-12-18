@@ -2,7 +2,7 @@
 
     python3 c/gen_vectors.py --output-dir c/build/vectors
 
-Each file covers one parameter set and variant: ring products (computed with
+Each file covers one parameter set: ring products (computed with
 schoolbook convolution, independently of either NTT), rounding edge cases,
 the public key and its expanded matrix, H_b and H_c outputs, Gaussian samples
 from seeded generators (the scheme's variances and edge cases), and a complete
@@ -13,7 +13,7 @@ verifier's verdict on each, so the C verifier must accept and reject exactly
 the same inputs.
 
 It also writes parameter files (`--params-dir`) for every row without
-reduction losses (Table 6, and the L-HBTS rows the code keeps) and every row
+reduction losses (Table 6) and every row
 with them (Table 7, `paper-losses-*`) at full threshold, T = N: the parameters, bounds, variances, and parameter identifier,
 without keys, which the C benchmark generates with its own dealer.
 
@@ -36,34 +36,30 @@ from lhbts.ring import round_coeff  # noqa: E402
 from lhbts.sampling import DeterministicRandomSource, GaussianSampler  # noqa: E402
 from lhbts.scheme import Scheme, Signature  # noqa: E402
 
-# name -> (parameters, optimized, signer set). Signer sets cover |SS| = T,
-# |SS| > T, full sets, and large party indices.
+# name -> (parameters, signer set). Signer sets cover |SS| = T, |SS| > T,
+# full sets, and large party indices. Names keep the suffix "opt" from when
+# the code also had a variant without bit dropping.
 CASES = {
-    "toy-base": (lambda: toy_parameters(), False, (1, 2, 4, 5)),
-    "toy-opt": (lambda: toy_parameters(), True, (1, 3, 5)),
+    "toy-opt": (lambda: toy_parameters(), (1, 3, 5)),
     # The edges of the C core's arithmetic: q just below 2**62, the largest
     # modulus for its lazy transforms and fused sums (frequent Shoup
     # corrections), and q just below 2**63, where both fall back.
     "toy-q62-opt": (lambda: replace(toy_parameters(), name="toy-q62",
-                                    modulus=largest_ntt_prime(62, 16)), True, (2, 3, 4)),
-    "toy-q63-base": (lambda: replace(toy_parameters(), name="toy-q63",
-                                     modulus=largest_ntt_prime(63, 16)), False, (1, 2, 5)),
+                                    modulus=largest_ntt_prime(62, 16)), (2, 3, 4)),
     "toy-q63-opt": (lambda: replace(toy_parameters(), name="toy-q63",
-                                    modulus=largest_ntt_prime(63, 16)), True, (1, 4, 5)),
-    "exploratory-base": (lambda: exploratory_parameters(), False, (1, 3, 8)),
-    "exploratory-opt": (lambda: exploratory_parameters(), True, (2, 5, 7, 8)),
-    "paper-prior-work-base-N4": (lambda: paper_parameters(False, 4, threshold=4), False, (1, 2, 3, 4)),
-    "paper-prior-work-opt-N4": (lambda: paper_parameters(True, 4, threshold=4), True, (1, 2, 3, 4)),
-    "paper-prior-work-opt-N1024": (lambda: paper_parameters(True, 1024), True, (1, 512, 1024)),
-    "paper-running-time-base-N1024": (
-        lambda: paper_parameters(False, 1024, setting="running-time"), False, (2, 700, 1023)),
+                                    modulus=largest_ntt_prime(63, 16)), (1, 4, 5)),
+    "exploratory-opt": (lambda: exploratory_parameters(), (2, 5, 7, 8)),
+    "paper-prior-work-opt-N4": (lambda: paper_parameters(4, threshold=4), (1, 2, 3, 4)),
+    "paper-prior-work-opt-N1024": (lambda: paper_parameters(1024), (1, 512, 1024)),
+    "paper-running-time-opt-N1024": (
+        lambda: paper_parameters(1024, setting="running-time"), (2, 700, 1023)),
     # Table 7 (reduction losses): the largest modulus (q < 2**59, fused sums
     # with (cols + 2) q just below 2**63) and the largest variance (v_r near
     # 2**90), and a full signer set at the widest challenge (gamma_c = 63).
     "paper-losses-prior-work-opt-N1024": (
-        lambda: paper_parameters(True, 1024, setting="prior-work", losses=True), True, (1, 512, 1024)),
+        lambda: paper_parameters(1024, setting="prior-work", losses=True), (1, 512, 1024)),
     "paper-losses-running-time-opt-N4": (
-        lambda: paper_parameters(True, 4, threshold=4, setting="running-time", losses=True), True,
+        lambda: paper_parameters(4, threshold=4, setting="running-time", losses=True),
         (1, 2, 3, 4)),
 }
 
@@ -123,23 +119,23 @@ def tampered(scheme, pk, message, sig):
     c = list(sig.c)
     c[free] = 1
     out.append(("c-heavier", message, Signature(tuple(c), sig.z, sig.h)))
-    if scheme.optimized:
-        def with_h(value):
-            h = [list(x) for x in sig.h]
-            h[0][0] = value % scheme.q2
-            return Signature(sig.c, sig.z, tuple(map(tuple, h)))
-        out.append(("h-plus-one", message, with_h(sig.h[0][0] + 1)))
-        out.append(("h-over-bound", message, with_h(scheme.bounds.hint + 1)))
-        out.append(("h-at-bound", message, with_h(scheme.bounds.hint)))
-        out.append(("z2-over-bound", message, with_z(0, -1, scheme.bounds.nonce2 + 1)))
+    def with_h(value):
+        h = [list(x) for x in sig.h]
+        h[0][0] = value % scheme.q2
+        return Signature(sig.c, sig.z, tuple(map(tuple, h)))
+    out.append(("h-plus-one", message, with_h(sig.h[0][0] + 1)))
+    out.append(("h-over-bound", message, with_h(scheme.bounds.hint + 1)))
+    out.append(("h-at-bound", message, with_h(scheme.bounds.hint)))
+    out.append(("z2-over-bound", message, with_z(0, -1, scheme.bounds.nonce2 + 1)))
     return [(label, msg, s, scheme.verify(pk, msg, s)) for label, msg, s in out]
 
 
-def write_header(w, name, scheme, optimized):
+def write_header(w, name, scheme):
     """The parameter block shared by vector and parameter files."""
-    p, q = scheme.p, scheme.p.modulus
+    p = scheme.p
     w.scalar("name", name)
-    w.scalar("optimized", int(optimized))
+    # Kept from when the code had two variants; the C core requires 1.
+    w.scalar("optimized", 1)
     for key in ("degree", "modulus", "rows", "cols", "parties", "threshold"):
         w.scalar(key, getattr(p, key))
     w.scalar("weight", p.challenge_weight)
@@ -149,28 +145,27 @@ def write_header(w, name, scheme, optimized):
     w.scalar("bounds", b.response, b.nonce2, b.hint)
     w.scalar("variances", p.secret_variance, p.nonce_variance, p.nonce2_variance)
     w.data("parameter_id", scheme.parameter_id)
-    w.scalar("derived", scheme.q1 if optimized else q, scheme.q2 if optimized else q,
-             scheme.qpk, scheme.response_polynomials)
+    w.scalar("derived", scheme.q1, scheme.q2, scheme.qpk, scheme.response_polynomials)
 
 
-def write_params(name, params, optimized):
+def write_params(name, params):
     w = Writer()
     w.scalar("lhbts-params", 1)
-    write_header(w, name, Scheme(params, optimized=optimized), optimized)
+    write_header(w, name, Scheme(params))
     w.scalar("end")
     return w.text()
 
 
-def write_case(name, make, optimized, selected):
+def write_case(name, make, selected):
     params = make()
-    scheme = Scheme(params, optimized=optimized)
+    scheme = Scheme(params)
     p, q, n = params, params.modulus, params.degree
     keygen_seed = b"lhbts-c-vectors/" + name.encode()
     rng = DeterministicRandomSource(keygen_seed)  # first used by keygen
     prng = random.Random(name)
     w = Writer()
     w.scalar("lhbts-vectors", 1)
-    write_header(w, name, scheme, optimized)
+    write_header(w, name, scheme)
 
     # Ring products, from schoolbook convolution.
     pairs = [([q - 1] * n, [q - 1] * n), ([0] * (n - 1) + [1], [0] * (n - 1) + [1])]
@@ -208,8 +203,7 @@ def write_case(name, make, optimized, selected):
     for msg in hm:
         w.data("message", msg)
         w.vec("b", flat(scheme.hash_message(msg)))
-    q_agg = scheme.q2 if optimized else q
-    commitment = tuple(tuple(prng.randrange(q_agg) for _ in range(n)) for _ in range(p.rows))
+    commitment = tuple(tuple(prng.randrange(scheme.q2) for _ in range(n)) for _ in range(p.rows))
     w.scalar("hash_challenges", 1)
     w.vec("commitment", flat(commitment))
     w.data("message", b"x")
@@ -260,12 +254,12 @@ def write_case(name, make, optimized, selected):
     w.vec("challenge", scheme.hash_challenge(aggregate, message))
     w.vec("sig_c", sig.c)
     w.vec("sig_z", flat(sig.z))
-    w.vec("sig_h", flat(sig.h) if optimized else [])
+    w.vec("sig_h", flat(sig.h))
     w.scalar("verify", 1)
-    # What Ver compares with the bounds: squared norms (z0 recovered if
-    # optimized) and the hint's infinity norm; 0 where a variant has none.
+    # What Ver compares with the bounds: squared norms (with z0 recovered)
+    # and the hint's infinity norm.
     norms = scheme.signature_norms(pk, message, sig)
-    w.scalar("norms", norms["response"], norms["nonce2"] or 0, norms["hint"] or 0)
+    w.scalar("norms", norms["response"], norms["nonce2"], norms["hint"])
 
     cases = tampered(scheme, pk, message, sig)
     w.scalar("tampered", len(cases))
@@ -274,7 +268,7 @@ def write_case(name, make, optimized, selected):
         w.data("message", msg)
         w.vec("c", s.c)
         w.vec("z", flat(s.z))
-        w.vec("h", flat(s.h) if optimized else [])
+        w.vec("h", flat(s.h))
     w.scalar("end")
     return w.text(), sum(not v for *_, v in cases), len(cases)
 
@@ -294,22 +288,21 @@ def main(argv=None):
     params_dir.mkdir(parents=True, exist_ok=True)
     rows = 0
     for setting in SETTINGS:
-        # Without reduction losses (paper-<setting>-<variant>-N<n>), then with
-        # them (Table 7, paper-losses-<setting>-opt-N<n>).
-        for losses, optimized in ((False, False), (False, True), (True, True)):
+        # Without reduction losses (Table 6, paper-<setting>-opt-N<n>), then
+        # with them (Table 7, paper-losses-<setting>-opt-N<n>).
+        for losses in (False, True):
             for parties in PARTIES:
-                name = "paper-%s%s-%s-N%d" % ("losses-" if losses else "", setting,
-                                              "opt" if optimized else "base", parties)
-                params = paper_parameters(optimized, parties, threshold=parties, setting=setting,
+                name = "paper-%s%s-opt-N%d" % ("losses-" if losses else "", setting, parties)
+                params = paper_parameters(parties, threshold=parties, setting=setting,
                                           losses=losses)
-                (params_dir / (name + ".params")).write_text(write_params(name, params, optimized))
+                (params_dir / (name + ".params")).write_text(write_params(name, params))
                 rows += 1
-    print("%-32s %d full-threshold rows (Tables 6 and 7, and L-HBTS)" % (params_dir.name + "/", rows))
+    print("%-32s %d full-threshold rows (Tables 6 and 7)" % (params_dir.name + "/", rows))
     for name in args.cases.split(","):
         if name not in CASES:
             parser.error("unknown case %r" % name)
-        make, optimized, selected = CASES[name]
-        text, rejected, total = write_case(name, make, optimized, selected)
+        make, selected = CASES[name]
+        text, rejected, total = write_case(name, make, selected)
         path = args.output_dir / (name + ".kat")
         path.write_text(text)
         print("%-32s %7.1f KiB, %d of %d tampered signatures rejected"

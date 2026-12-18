@@ -1,4 +1,4 @@
-"""Research reference implementation of the manuscript's two LHBTS variants."""
+"""Research reference implementation of the manuscript's L-HBTS."""
 
 from .parameters import Parameters, exploratory_parameters, toy_parameters
 from .scheme import ProtocolError, PublicKey, Scheme, SecretShare, Signature, Signer

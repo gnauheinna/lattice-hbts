@@ -1,23 +1,21 @@
 """The paper's kappa = 128 parameter sets: Table 6 (without reduction losses)
 and Table 7 (with reduction losses), in both query-count settings.
 
-Each row fixes (n, m), ceil(log q), gamma_c, sigma_sk, alpha and, for L-HBTSopt
-(the paper's L-HBTS, Fig. 3), (nu1, nu2, nu_pk). Everything else is derived
-here with the formulas of Table 2 and Section 6.2, rather than copied:
+Each row fixes (n, m), ceil(log q), gamma_c, sigma_sk, alpha and
+(nu1, nu2, nu_pk). Everything else is derived here with the formulas of Table 2 and Section 6.2, rather than copied:
 
 * q is the largest prime below 2**ceil(log q) with q = 1 mod 2d;
 * t = ln(Q_Hb * Q_Hc / eta) with eta = 2**-kappa, and B_c from equation (14);
 * each Gaussian is given by an integer variance v, i.e. width sqrt(2 pi v)
-  (parameters.py). sigma_sk = k sqrt(2 pi) gives v_sk = k**2 exactly. For
-  L-HBTSopt, sigma_r' = sqrt(2 pi alpha Q2 gamma_c) gives v_r' = alpha Q2 gamma_c
-  exactly, and sigma_r = B_c sqrt(2 pi alpha Q2) gives v_r = ceil(B_c**2 alpha Q2).
+  (parameters.py). sigma_sk = k sqrt(2 pi) gives v_sk = k**2 exactly,
+  sigma_r' = sqrt(2 pi alpha Q2 gamma_c) gives v_r' = alpha Q2 gamma_c exactly, and sigma_r = B_c sqrt(2 pi alpha Q2) gives v_r = ceil(B_c**2 alpha Q2).
   Rounding v up keeps the lower bounds of Table 2, and pi cancels throughout.
 
 The rows were selected with the verification bounds of Theorem 4.2, and
 paper_parameters uses them.
 
-The rows with reduction losses (paper_parameters(..., losses=True)) exist for
-L-HBTSopt only. They are derived in the same way except for eta: the targets
+The rows with reduction losses (paper_parameters(..., losses=True)) are
+derived in the same way except for eta: the targets
 with reduction losses (Section 6.2) require eta <= 2**-(kappa + 2), so
 t = ln(Q_max**2 * 2**(kappa + 2)), with Q_max = 2**60 (prior-work) or 2**kappa
 (running-time). The search picked alpha = 16 in the first setting and 2 in the
@@ -29,14 +27,10 @@ our row of Table 1, and the N = 1024 sizes quoted to two decimals in
 Section 6.3 (tests/test_paper.py). Security estimates (the MLWE/MSIS columns)
 come from the lattice estimator and are not recomputed here.
 
-The construction without bit dropping (L-HBTS here, optimized=False) is an
-earlier variant that the paper no longer contains. Its rows (NO_LOSSES with
-optimized=False) are those of the draft it was sized in, and the code keeps them
-for comparison and benchmarks; it has no rows with reduction losses.
-
-Parameter names keep that draft's table numbers ("paper-table3-...",
-"paper-table4-..." for the rows without and with reduction losses): a name is
-part of the parameter identifier, which domain-separates every hash, so
+Parameter names keep an earlier draft's table numbers ("paper-table3-...",
+"paper-table4-..." for the rows without and with reduction losses) and the
+suffix "opt", from when the code also had a variant without bit dropping: a
+name is part of the parameter identifier, which domain-separates every hash, so
 renaming would change every derived value.
 """
 
@@ -55,23 +49,15 @@ PARTIES = (4, 16, 64, 256, 1024)
 # them (Table 7).
 ETA_BITS = {False: KAPPA, True: KAPPA + 2}
 
-# Rows without reduction losses (Table 6 for optimized=True):
-# (setting, optimized) -> N -> (n, m, ceil(log q), gamma_c, sigma_sk / sqrt(2 pi),
-#                                alpha, nu1, nu2, nu_pk)
+# Rows without reduction losses (Table 6):
+# setting -> N -> (n, m, ceil(log q), gamma_c, sigma_sk / sqrt(2 pi),
+#                  alpha, nu1, nu2, nu_pk)
 NO_LOSSES = {
-    ("prior-work", False): {
-        4: (8, 10, 52, 23, 1, 2, 0, 0, 0), 16: (8, 10, 54, 23, 1, 2, 0, 0, 0),
-        64: (9, 10, 51, 23, 1, 2, 0, 0, 0), 256: (9, 10, 53, 23, 1, 2, 0, 0, 0),
-        1024: (10, 10, 53, 23, 1, 2, 0, 0, 0)},
-    ("prior-work", True): {
+    "prior-work": {
         4: (9, 9, 50, 23, 2, 2, 38, 43, 33), 16: (10, 9, 52, 23, 4, 2, 39, 45, 37),
         64: (9, 10, 53, 23, 1, 2, 33, 45, 33), 256: (10, 10, 53, 23, 1, 2, 35, 46, 40),
         1024: (10, 10, 54, 23, 1, 2, 34, 47, 41)},
-    ("running-time", False): {
-        4: (8, 10, 53, 23, 1, 2, 0, 0, 0), 16: (9, 10, 50, 23, 1, 2, 0, 0, 0),
-        64: (9, 10, 52, 23, 1, 2, 0, 0, 0), 256: (9, 10, 56, 23, 2, 2, 0, 0, 0),
-        1024: (9, 11, 56, 23, 1, 2, 0, 0, 0)},
-    ("running-time", True): {
+    "running-time": {
         4: (10, 9, 50, 23, 2, 2, 39, 43, 32), 16: (10, 9, 52, 23, 4, 2, 39, 45, 34),
         64: (10, 10, 52, 23, 1, 2, 36, 45, 38), 256: (10, 10, 53, 23, 1, 2, 35, 46, 39),
         1024: (10, 10, 55, 23, 2, 2, 35, 48, 40)},
@@ -92,7 +78,7 @@ PRINTED_NO_LOSSES = {
 }
 
 # Rows with reduction losses (Table 7): setting -> N -> row, in the layout of
-# NO_LOSSES. Only the construction with bit dropping (L-HBTSopt) has rows.
+# NO_LOSSES.
 WITH_LOSSES = {
     "prior-work": {
         4: (22, 13, 55, 41, 4, 16, 43, 46, 37), 16: (22, 14, 54, 41, 1, 16, 40, 45, 36),
@@ -134,17 +120,15 @@ def largest_ntt_prime(bits, degree=DEGREE):
     return q
 
 
-def _row(setting, optimized, parties, losses=False):
-    if losses and not optimized:
-        raise ValueError("only L-HBTSopt has rows with reduction losses")
+def _row(setting, parties, losses=False):
     try:
-        return WITH_LOSSES[setting][parties] if losses else NO_LOSSES[setting, optimized][parties]
+        return (WITH_LOSSES if losses else NO_LOSSES)[setting][parties]
     except KeyError:
         raise ValueError("no row %s reduction losses for setting=%r, N=%r (N in %s)"
                          % ("with" if losses else "without", setting, parties, PARTIES)) from None
 
 
-def _variances(setting, optimized, row, losses=False):
+def _variances(setting, row, losses=False):
     n, m, _, gamma, key_scale, alpha, _, _, _ = row
     v_sk = key_scale ** 2                 # sigma_sk = k sqrt(2 pi)
     flood = alpha * 2**LOG_Q2             # sqrt(2 pi alpha Q2) has variance alpha Q2
@@ -155,26 +139,25 @@ def _variances(setting, optimized, row, losses=False):
         t = (2 * SETTINGS[setting] + ETA_BITS[losses]) * Decimal(2).ln()
         # B_c**2 of (14) with sigma_sk**2 = 2 pi v_sk: pi cancels.
         bc2 = 2 * v_sk * gamma * (dim + 2 * (dim * gamma * t).sqrt() + 2 * gamma * t)
-        need = (bc2 if optimized else max(bc2, Decimal(gamma))) * flood
+        need = bc2 * flood
         # need is below 2**91 and computed to 100 digits; refuse to round if it
         # is too close to an integer for the ceiling to be certain.
         if abs(need - need.to_integral_value()) < Decimal(10) ** -50:
             raise ArithmeticError("variance too close to an integer to round up safely")
         v_r = int(need.to_integral_value(rounding=ROUND_CEILING))
-    return str(v_sk), str(v_r), str(flood * gamma if optimized else v_r)
+    return str(v_sk), str(v_r), str(flood * gamma)
 
 
-def correctness_bits(optimized):
+def correctness_bits():
     """kappa_cor = kappa + 2 (Section 6.2): correctness error at most 2**-128
     per honest signature, since 2**-Ds + 3 * 2**-130 is at most 2**-128 for
-    Ds >= 130. The variant without bit dropping, whose error is
-    2**-Ds + 2**-kappa_cor, uses 129."""
-    return 130 if optimized else 129
+    Ds >= 130."""
+    return KAPPA + 2
 
 
-def paper_parameters(optimized, parties, threshold=None, setting="prior-work", losses=False):
+def paper_parameters(parties, threshold=None, setting="prior-work", losses=False):
     """Parameters of one row without reduction losses (Table 6), or with
-    losses=True of one row with reduction losses (Table 7; L-HBTSopt only).
+    losses=True of one row with reduction losses (Table 7).
     The threshold does not affect any size.
 
     The verification bounds are those of Table 2 and Theorem 4.2, with which
@@ -185,13 +168,13 @@ def paper_parameters(optimized, parties, threshold=None, setting="prior-work", l
     """
     if setting not in SETTINGS:
         raise ValueError("setting must be one of %s" % sorted(SETTINGS))
-    row = _row(setting, optimized, parties, losses)
-    # The names keep an earlier draft's table numbers; see the module docstring.
-    name = "paper-table%d-%s-%s-N%d" % (4 if losses else 3, setting,
-                                        "opt" if optimized else "base", parties)
+    row = _row(setting, parties, losses)
+    # The names keep an earlier draft's table numbers and the suffix "opt";
+    # see the module docstring.
+    name = "paper-table%d-%s-opt-N%d" % (4 if losses else 3, setting, parties)
     n, m, log_q, gamma, _, _, nu1, nu2, nu_pk = row
-    v_sk, v_r, v_r2 = _variances(setting, optimized, row, losses)
+    v_sk, v_r, v_r2 = _variances(setting, row, losses)
     return Parameters(name, DEGREE, largest_ntt_prime(log_q), n, m, parties,
                       min(parties, 3) if threshold is None else threshold, gamma,
                       v_sk, v_r, v_r2, nu1, nu2, seed_bytes=2 * KAPPA // 8,
-                      nu_pk=nu_pk, correctness_bits=correctness_bits(optimized))
+                      nu_pk=nu_pk, correctness_bits=correctness_bits())

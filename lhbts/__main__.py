@@ -91,7 +91,6 @@ def run(scheme, selected, message, iterations, rng):
             },
         }
     return {
-        "variant": "optimized" if scheme.optimized else "base",
         "parameters": scheme.p.to_dict(),
         "backend": scheme.ring.backend,
         "parameter_id": scheme.parameter_id.hex(),
@@ -115,53 +114,37 @@ def main(argv=None):
                         help="query-count setting of the paper profile: prior-work is Q_H = 2^60, "
                              "running-time is Q_H <= t_A")
     parser.add_argument("--losses", action="store_true",
-                        help="paper profile: the Table 7 row, with reduction losses "
-                             "(optimized variant only)")
+                        help="paper profile: the Table 7 row, with reduction losses")
     parser.add_argument("--parameters", type=Path, help="custom parameter JSON; variances are decimal strings")
     parser.add_argument("--parties", type=int, help="number of parties in a bundled profile")
     parser.add_argument("--threshold", type=int, help="threshold in a bundled profile")
     parser.add_argument("--signers", help="comma-separated party indices; default 1..threshold")
-    parser.add_argument("--variant", choices=("base", "optimized", "both"), default="both")
     parser.add_argument("--backend", choices=("auto", "ntt", "schoolbook"), default="auto")
-    parser.add_argument("--iterations", type=int, default=3, help="signatures per benchmark variant")
+    parser.add_argument("--iterations", type=int, default=3, help="signatures per benchmark")
     parser.add_argument("--message", default="LHBTS reference implementation")
     parser.add_argument("--seed", help="hexadecimal deterministic TEST seed; default OS randomness")
     parser.add_argument("--output", type=Path, help="write the public JSON report to this path")
     args = parser.parse_args(argv)
     try:
-        variants = (False, True) if args.variant == "both" else (args.variant == "optimized",)
-        # Resolve complete parameter sets before building either variant. The
-        # paper profile uses a different row for each variant.
         if args.losses and (args.parameters or args.profile != "paper"):
             raise ValueError("--losses applies only to --profile paper")
         if args.parameters:
             if args.parties is not None or args.threshold is not None:
                 raise ValueError("set parties and threshold in your custom parameter JSON")
-            loaded = Parameters.from_dict(json.loads(args.parameters.read_text()))
-            per_variant = {optimized: loaded for optimized in variants}
+            parameters = Parameters.from_dict(json.loads(args.parameters.read_text()))
         elif args.profile == "paper":
             parties = 1024 if args.parties is None else args.parties
             if parties not in PARTIES:
                 raise ValueError("the paper profile has N in %s" % (PARTIES,))
-            if args.losses and args.variant != "optimized":
-                raise ValueError("--losses selects a Table 7 row, which exists only for "
-                                 "--variant optimized")
-            per_variant = {optimized: paper_parameters(optimized, parties, args.threshold,
-                                                       args.setting, losses=args.losses)
-                           for optimized in variants}
+            parameters = paper_parameters(parties, args.threshold, args.setting, losses=args.losses)
         else:
             factory = toy_parameters if args.profile == "toy" else exploratory_parameters
             overrides = {key: value for key, value in
                          (("parties", args.parties), ("threshold", args.threshold)) if value is not None}
-            per_variant = {optimized: factory(**overrides) for optimized in variants}
-        parameters = per_variant[variants[0]]
+            parameters = factory(**overrides)
         if args.command == "parameters":
             # Exporting parameters does not generate keys or run signing.
-            if len(set(per_variant.values())) == 1:
-                result = parameters.to_dict()
-            else:
-                result = {("optimized" if optimized else "base"): value.to_dict()
-                          for optimized, value in per_variant.items()}
+            result = parameters.to_dict()
         else:
             if args.iterations < 1:
                 raise ValueError("iterations must be positive")
@@ -174,17 +157,13 @@ def main(argv=None):
             if any(not 1 <= i <= parameters.parties for i in selected):
                 raise ValueError("selected signer index is out of range")
             selected = tuple(sorted(selected))
-            runs = []
-            for optimized in variants:
-                # Reset a supplied test seed for each variant so either run
-                # can be reproduced independently from the command line.
-                rng = (DeterministicRandomSource(bytes.fromhex(args.seed)) if args.seed is not None
-                       else SystemRandomSource())
-                scheme = Scheme(per_variant[optimized], optimized=optimized, backend=args.backend)
-                # Demo and benchmark share the protocol path; only the number
-                # of signing sessions differs.
-                runs.append(run(scheme, selected, args.message.encode("utf-8"),
-                                1 if args.command == "demo" else args.iterations, rng))
+            rng = (DeterministicRandomSource(bytes.fromhex(args.seed)) if args.seed is not None
+                   else SystemRandomSource())
+            scheme = Scheme(parameters, backend=args.backend)
+            # Demo and benchmark share the protocol path; only the number
+            # of signing sessions differs.
+            runs = [run(scheme, selected, args.message.encode("utf-8"),
+                        1 if args.command == "demo" else args.iterations, rng)]
             result = {
                 "implementation": "LHBTS Python reference v1",
                 "security_status": ("paper parameters; security estimates are the paper's, "
