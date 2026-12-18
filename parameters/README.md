@@ -61,7 +61,6 @@ python3 -B -m unittest discover -s parameters/tests -p test_paper_model.py
 | `reporting.py` | JSON input and output, key renaming, directory hashes, run directories and reports. |
 | `run.py` | Command-line entry point; starts one Sage worker per attack estimate. |
 | `configs/` | `paper_settings*.json`, the settings for κ = 128, 192 and 256; `paper_baseline.json`, the fixed tuples for `--baseline`. |
-| `results/correctness-128/` | The exported κ = 128 run. |
 | `docs/bounds.md` | Symbol table, formula sources, and check coverage. |
 | `tests/test_paper_model.py` | Arithmetic tests for the paper model. |
 | `tests/test_parameters.py` | Configuration validation, verification and search tests. |
