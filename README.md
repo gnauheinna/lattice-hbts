@@ -83,7 +83,7 @@ reproduced by `tests/test_paper.py`:
 | [`c/`](c/README.md)                         | **C core**: ring arithmetic, exact Gaussian sampling, SHAKE256 random oracles, dealer key generation, Sign1, Sign2, Combine and Verify, with its checks and benchmarks.                                  |
 | [`bench-compare/`](bench-compare/README.md) | Times the C core next to Threshold Raccoon and Ringtail on one machine, with and without reduction losses.                                                                                               |
 | `benchmark-results/`                        | The run the paper reports, `comparison-2026-12-16/` and `comparison-2026-12-16-ringtail/`, each with `summary.md` and `results.json`. Raw logs (`raw/`) are not committed. The run also timed an earlier variant (`base` in `results.json`), which the code no longer has and `summary.md` omits. |
-| [`parameters/`](parameters/README.md)       | **Parameter search**: computes the parameters of Tables 6 and 7 with the lattice estimator, which is not included; its README lists the commands.                                                    |
+| [`parameters/`](parameters/README.md)       | **Parameter search**: computes the parameters of Tables 6 and 7 with the lattice estimator, which is not included; its README lists the commands. `results/correctness-128/` holds the saved κ = 128 run. |
 
 ## Reader guide
 

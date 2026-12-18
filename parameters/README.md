@@ -46,6 +46,19 @@ To check the arithmetic without Sage:
 python3 -B -m unittest discover -s parameters/tests -p test_paper_model.py
 ```
 
+## Saved results
+
+`results/correctness-128/` is the κ = 128 run behind Tables 6 and 7, so the
+attack results can be checked without rerunning Sage. `paper-rows.json` has,
+for every row, the selected tuple and the fixed tuple from
+`configs/paper_baseline.json`, each with its lattice-estimator attack results;
+`tables.tex` and `report.md` are the tables built from it. The run predates the
+removal of the earlier variant, so it also has rows for that variant
+(`lhbts/...`); the paper's rows are the `lhbts_opt/...` ones, and their selected
+tuples are the parameters in `lhbts/paper.py`. `provenance.json` hashes the
+sources as they were at the time of the run; the tests above recheck every
+`lhbts_opt` row against the current model and the targets.
+
 ## Files
 
 | File | Contents |
@@ -58,7 +71,8 @@ python3 -B -m unittest discover -s parameters/tests -p test_paper_model.py
 | `reporting.py` | JSON input and output, file hashes, and run directories. |
 | `run.py` | Command-line entry point; starts one Sage worker per table row. |
 | `configs/` | `paper_settings*.json`, the settings for κ = 128, 192 and 256; `paper_baseline.json`, the fixed tuples for `--baseline`. |
-| `tests/test_paper_model.py` | Arithmetic tests for the paper model. |
+| `results/correctness-128/` | The saved κ = 128 run behind Tables 6 and 7 (see [Saved results](#saved-results)). |
+| `tests/test_paper_model.py` | Arithmetic tests for the paper model, and a recheck of the saved run. |
 
 ## Notes
 

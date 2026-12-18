@@ -398,5 +398,15 @@ class Screening(unittest.TestCase):
         self.assertEqual(len({r.name for r in rows}), 20)
 
 
+class SavedResults(unittest.TestCase):
+    def test_saved_kappa_128_run_still_passes_for_every_paper_row(self):
+        """results/correctness-128 must match the current model and still meet every target."""
+        saved = {r['row']: r for r in read_json(ROOT / 'results/correctness-128/paper-rows.json')}
+        for r in rows_from_settings(read_json(ROOT / 'configs/paper_settings.json')):
+            for key in ('baseline', 'best'):
+                with self.subTest(row=r.name, tuple=key):
+                    audit_record(r.__dict__, saved[r.name][key])
+
+
 if __name__ == '__main__':
     unittest.main()
