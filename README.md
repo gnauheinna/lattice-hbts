@@ -114,6 +114,25 @@ and let any cloud sync finish first.
 - The C core has no wire encoding yet; sizes come from the reference's codec.
 - Each Sign1 state may be used only once; the C core leaves this to the caller.
 
+## Authors and AI use
+
+This project is by Annie Huang and [champrch](https://github.com/champrch).
+
+The code was generated with AI under the authors' direction:
+
+- The Python reference (`lhbts/`), the C core (`c/`), the benchmark
+  comparison (`bench-compare/`), the tests (`tests/`) and their documentation
+  were written with [Claude Code](https://claude.com/claude-code), Anthropic's
+  AI coding agent.
+- The parameter toolkit (`parameters/`) was written with AI assistance.
+- The XKCP cores in `c/third_party/xkcp/` are third-party code, used unmodified
+  (see [License](#license)).
+
+The authors reviewed the generated code and tested it with the Python test
+suites in `tests/` and `parameters/tests/`, and with the C core's known-answer
+tests, which recompute every value in vectors written by the Python reference
+(`make -C c test`).
+
 ## License
 
 This project is licensed under the [BSD 3-Clause License](LICENSE)
