@@ -218,8 +218,8 @@ Common to all three:
 - **Other parameters timed:** the run also timed the parameters the paper does
   not report (`opt-tA` and `opt-losses-tA`); they are in `results.json` but not
   above. It also timed an earlier variant without bit dropping (`base`), which
-  the code no longer has; its `summary.md` labels that variant L-HBTS and the
-  paper's scheme L-HBTSopt.
+  the code no longer has; its runs are in `results.json` but not in
+  `summary.md`.
 - `results.json` marks the tree as modified only because untracked result
   folders were present.
 - **Published numbers are not comparable:** the papers measured other
