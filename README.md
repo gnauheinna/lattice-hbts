@@ -154,3 +154,14 @@ Third-party code keeps its own license:
   [Threshold Raccoon](https://github.com/masksign/ec24-thrc) and
   [Ringtail](https://github.com/daryakaviani/ringtail) from their own
   repositories. Neither is included here.
+
+**License audit.** On 2026-12-18 we scanned the repository at commit
+`60ab3ef` with ScanCode Toolkit 32.4.1. The only license found on the
+project's own files is BSD-3-Clause. The only third-party code is the two
+XKCP files, which are byte-identical to upstream XKCP. The other license names
+the scan found are in documentation that refers to the projects listed above.
+We also confirmed that the repository contains no files or code excerpts from
+the lattice estimator, Threshold Raccoon or Ringtail. A review of the available
+transcripts of the AI coding sessions found no code copied from other projects.
+So did code-similarity comparisons with the lattice estimator, Threshold
+Raccoon and public SHA-3 implementations.
