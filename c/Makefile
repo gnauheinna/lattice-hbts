@@ -73,8 +73,11 @@ $(OUT)/check-sanitize: check.c kat.c $(CORE) $(HEADERS) $(ASMOBJ) | $(OUT)
 $(OUT)/bench: bench.c kat.c $(CORE) $(HEADERS) $(ASMOBJ) | $(OUT)
 	$(CC) $(CFLAGS) $(ARCH) -o $@ bench.c kat.c $(CORE) $(ASMOBJ)
 
-# Regenerate whenever the Python reference or the generator changes.
+# Regenerate whenever the Python reference or the generator changes. Remove
+# the old files first: the tests check every .kat file, so a case the
+# generator no longer writes would otherwise be left behind and fail.
 $(STAMP): gen_vectors.py $(wildcard ../lhbts/*.py) | $(VECTORS)
+	rm -f $(VECTORS)/*.kat $(PARAMS)/*.params
 	$(PYTHON) gen_vectors.py --output-dir $(VECTORS)
 	touch $@
 
