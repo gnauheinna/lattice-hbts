@@ -60,10 +60,12 @@ class TableTwoFormulas(unittest.TestCase):
         self.assertAlmostEqual(float(rec['beta_msis']) ** 2,
                                beta_z ** 2 + float(rec['beta_z_prime']) ** 2 + g, delta=beta_z ** 2 * 1e-12)
 
-    def test_delta_is_e_inverse_for_opt_and_at_least_that_for_lhbts(self):
+    def test_delta_is_e_inverse(self):
         self.assertAlmostEqual(float(derive(row(), candidate())['log2_delta']), -1 / math.log(2), places=20)
-        self.assertGreaterEqual(float(derive(row('lhbts'), candidate(nu_1=0, nu_2=0))['log2_delta']),
-                                -1 / math.log(2))
+
+    def test_unknown_scheme_is_rejected(self):
+        with self.assertRaises(ValueError):
+            row('lhbts')
 
     def test_hint_condition_fails_when_q_nu2_is_too_small(self):
         rec = derive(row(), candidate(nu_2=53))
@@ -81,8 +83,6 @@ class TableTwoFormulas(unittest.TestCase):
         msis = ((new['beta_z'] + D * error) ** 2 + new['beta_z_prime'] ** 2 + 23).sqrt()
         self.assertAlmostEqual(float(new['beta_msis'] / msis), 1, places=20)
         self.assertEqual(new['sizes']['pk_bytes'], 32 + 256 * 10 * (q_nu(new['q'], 20) - 1).bit_length() // 8)
-        with self.assertRaises(ValueError):
-            derive(row('lhbts'), candidate(nu_1=0, nu_2=0, nu_pk=1))
 
     def test_rounded_modulus(self):
         self.assertEqual(q_nu(100, 0), 100)
@@ -90,36 +90,33 @@ class TableTwoFormulas(unittest.TestCase):
         self.assertEqual(q_nu(103, 2), 26)   # floor(25.75 + 0.5)
 
     def test_correctness_budget_is_separate_from_security(self):
-        for scheme, exponent, dimension in [('lhbts', 129, 129), ('lhbts_opt', 130, 130)]:
-            r = row(scheme)
-            self.assertEqual(r.kappa_cor, exponent)
-            self.assertTrue(correctness_ok(r, dimension))
-            self.assertFalse(correctness_ok(r, dimension - 1))
-            a = derive(r, candidate(nu_1=0, nu_2=0))
-            b = derive(replace(r, kappa_cor=exponent + 32), candidate(nu_1=0, nu_2=0))
-            for key in ['t', 'B_c', 'sigma_r', 'sigma_r_prime', 'log2_delta']:
-                self.assertEqual(a[key], b[key])
-            self.assertLess(a['beta_z'], b['beta_z'])
-            self.assertFalse(correctness_ok(replace(r, kappa_cor=128), 5120))
+        r, exponent = row(), 130
+        self.assertEqual(r.kappa_cor, exponent)
+        self.assertTrue(correctness_ok(r, exponent))
+        self.assertFalse(correctness_ok(r, exponent - 1))
+        a = derive(r, candidate(nu_1=0, nu_2=0))
+        b = derive(replace(r, kappa_cor=exponent + 32), candidate(nu_1=0, nu_2=0))
+        for key in ['t', 'B_c', 'sigma_r', 'sigma_r_prime', 'log2_delta']:
+            self.assertEqual(a[key], b[key])
+        self.assertLess(a['beta_z'], b['beta_z'])
+        self.assertFalse(correctness_ok(replace(r, kappa_cor=128), 5120))
 
     def test_float_and_decimal_bounds_and_coefficient_union_tail(self):
-        for scheme in ['lhbts', 'lhbts_opt']:
-            r, c = row(scheme), candidate(nu_1=0, nu_2=0)
-            rec = derive(r, c)
-            w = widths(r, c['n'], c['m'], c['gamma_c'], c['sigma_sk'], c['alpha'])
-            key = 'beta_z_lhbts' if scheme == 'lhbts' else 'main'
-            self.assertAlmostEqual(getattr(w, key) / float(rec['beta_z']), 1, places=12)
-            self.assertAlmostEqual(w.hint / float(rec['hint_pre_rounding']), 1, places=12)
-            self.assertEqual(rec['D_s'], 5120)
-            self.assertEqual(rec['D_r'], 5376)
-            tau = float(rec['hint_pre_rounding'] - rec['key_bound'])
-            variance = float(rec['sigma_r']) ** 2 * r.N / (2 * math.pi)
-            log_union = math.log(2 * r.d * c['n']) - tau * tau / (2 * variance)
-            self.assertAlmostEqual(log_union / math.log(2), -r.kappa_cor, places=10)
+        r, c = row(), candidate(nu_1=0, nu_2=0)
+        rec = derive(r, c)
+        w = widths(r, c['n'], c['m'], c['gamma_c'], c['sigma_sk'], c['alpha'])
+        self.assertAlmostEqual(w.main / float(rec['beta_z']), 1, places=12)
+        self.assertAlmostEqual(w.hint / float(rec['hint_pre_rounding']), 1, places=12)
+        self.assertEqual(rec['D_s'], 5120)
+        self.assertEqual(rec['D_r'], 5376)
+        tau = float(rec['hint_pre_rounding'] - rec['key_bound'])
+        variance = float(rec['sigma_r']) ** 2 * r.N / (2 * math.pi)
+        log_union = math.log(2 * r.d * c['n']) - tau * tau / (2 * variance)
+        self.assertAlmostEqual(log_union / math.log(2), -r.kappa_cor, places=10)
 
 
 class Sizes(unittest.TestCase):
-    def test_all_forty_fixed_tuples_improve_without_changing_key_or_communication(self):
+    def test_all_twenty_fixed_tuples_improve_without_changing_key_or_communication(self):
         baseline = read_json(ROOT / 'configs/paper_baseline.json')
         for r in rows_from_settings(read_json(ROOT / 'configs/paper_settings.json')):
             rec = derive(r, baseline['candidates'][r.name])
@@ -139,19 +136,15 @@ class Sizes(unittest.TestCase):
     def test_communication_and_codecs(self):
         c = candidate()
         q_bits = (c['q'] - 1).bit_length()
-        opt = derive(row(), c)['sizes']
-        plain = derive(row('lhbts'), candidate(nu_1=0, nu_2=0))['sizes']
-        self.assertEqual(opt['round2_bytes'], 256 * (10 + 1) * q_bits // 8)
-        self.assertEqual(plain['round2_bytes'], 256 * (10 + 10 + 1) * q_bits // 8)
-        self.assertEqual(plain['round1_bytes'], 256 * 10 * q_bits // 8)
-        self.assertEqual(opt['round1_bytes'], 256 * 10 * (q_nu(c['q'], 30) - 1).bit_length() // 8)
-        self.assertEqual(set(opt['codecs']), {'z_1', 'z_2', 'h'})
-        self.assertEqual(set(plain['codecs']), {'z'})
-        self.assertEqual(opt['pk_bytes'], 32 + 256 * 10 * q_bits // 8)
+        sizes = derive(row(), c)['sizes']
+        self.assertEqual(sizes['round2_bytes'], 256 * (10 + 1) * q_bits // 8)
+        self.assertEqual(sizes['round1_bytes'], 256 * 10 * (q_nu(c['q'], 30) - 1).bit_length() // 8)
+        self.assertEqual(set(sizes['codecs']), {'z_1', 'z_2', 'h'})
+        self.assertEqual(sizes['pk_bytes'], 32 + 256 * 10 * q_bits // 8)
 
 
     def test_rounded_public_key_at_n_1024(self):
-        # The L-HBTSopt literature-profile rows at N = 1024 of the 2026-11-12 run, without and with
+        # The literature-profile rows at N = 1024 of the 2026-11-12 run, without and with
         # public-key rounding; the sizes with rounding were also computed independently.
         no_loss = candidate(nu_1=34, nu_2=46)
         with_loss = candidate(n=24, m=15, q=ntt_prime_below(61, 256), gamma_c=41, sigma_sk=2 * SQRT_2PI, alpha=16,
@@ -336,7 +329,7 @@ class Screening(unittest.TestCase):
         self.assertNotEqual(derive(r, candidate(nu_pk=result['nu_pk_cap'] + 1))['beta_h'], record['beta_h'])
         self.assertEqual((result['record']['nu_pk'], result['status']), (25, 'PASS'))
         self.assertLessEqual(len(calls), math.ceil(math.log2(result['nu_pk_cap'] + 1)))
-        self.assertIs(compress_pk(row('lhbts'), best, estimate), best)
+        self.assertIsNone(compress_pk(r, None, estimate))
 
     def test_block_size_cap_applies_only_during_the_attacks(self):
         class Real(float):
@@ -399,10 +392,10 @@ class Screening(unittest.TestCase):
         f = _finite_objective(lambda x: math.inf if x < 2 else float(x))
         self.assertEqual([f(x) for x in (0, 3)], [INFINITE_LOG_COST, 3.0])
 
-    def test_settings_give_forty_rows(self):
+    def test_settings_give_twenty_rows(self):
         rows = rows_from_settings(read_json(ROOT / 'configs' / 'paper_settings.json'))
-        self.assertEqual(len(rows), 40)
-        self.assertEqual(len({r.name for r in rows}), 40)
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(len({r.name for r in rows}), 20)
 
 
 if __name__ == '__main__':

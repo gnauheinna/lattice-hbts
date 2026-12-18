@@ -32,9 +32,6 @@ def rows_from_settings(settings):
 
 def _nu_choices(row, n, q, w, beta_z_max):
     """Rounding pairs to screen: every nu_1 within the radius budget, and the three largest feasible nu_2."""
-    if row.scheme == 'lhbts':
-        yield 0, 0
-        return
     d, N = row.d, row.N
     sq = math.sqrt(d * n)
     allowance = beta_z_max - w.main
@@ -55,7 +52,7 @@ def _nu_choices(row, n, q, w, beta_z_max):
 
 
 def _cost_lower_bound(row, n, m, q, gamma_c, w):
-    """Selection cost of the candidate with no rounding error and one-bit hints (opt), else exact."""
+    """Selection cost of the candidate with no rounding error and one-bit hints."""
     d = row.d
     q_bits = (q - 1).bit_length()
     chal_bytes = ((chal_set_size(d, gamma_c) - 1).bit_length() + 7) // 8
@@ -63,12 +60,8 @@ def _cost_lower_bound(row, n, m, q, gamma_c, w):
     def codec(count, bound):
         return fast_rice(count, math.ceil(math.sqrt(count) * bound), (2 * math.ceil(bound)).bit_length())['bytes']
 
-    if row.scheme == 'lhbts':
-        sig = chal_bytes + codec(d * (n + m + 1), w.beta_z_lhbts)
-        comm = (d * n * q_bits + 7) // 8 + (d * (n + m + 1) * q_bits + 7) // 8
-    else:
-        sig = chal_bytes + codec(d * m, w.main) + codec(d, w.beta_z_prime) + (d * n + 7) // 8
-        comm = (d * n + 7) // 8 + (d * (m + 1) * q_bits + 7) // 8
+    sig = chal_bytes + codec(d * m, w.main) + codec(d, w.beta_z_prime) + (d * n + 7) // 8
+    comm = (d * n + 7) // 8 + (d * (m + 1) * q_bits + 7) // 8
     return sig + CONTRIBUTION_WEIGHT * comm
 
 
@@ -96,9 +89,8 @@ def screen_row(row, space, keep=200):
                 for m in range(m_lo, m_hi + 1):
                     w = widths(row, n, m, gamma_c, sigma_sk, alpha)
                     stats['widths'] += 1
-                    beta_z_min = w.beta_z_lhbts if row.scheme == 'lhbts' else w.main
-                    extra = 0 if row.scheme == 'lhbts' else w.beta_z_prime ** 2
-                    radius_min = factor * math.sqrt(beta_z_min ** 2 + extra + gamma_c)
+                    extra = w.beta_z_prime ** 2
+                    radius_min = factor * math.sqrt(w.main ** 2 + extra + gamma_c)
                     k_lo = max(space['log_q'][0], math.ceil(math.log2(radius_min)) + 1)
                     for k in range(k_lo, space['log_q'][1] + 1):
                         q = primes[k]
@@ -197,12 +189,12 @@ def confirm_row(row, ranked, estimate, screen_attacks, full_attacks, max_attempt
 
 
 def compress_pk(row, best, estimate):
-    """L-HBTSopt: re-derive the confirmed candidate with the largest nu_pk that keeps beta_h and passes.
+    """Re-derive the confirmed candidate with the largest nu_pk that keeps beta_h and passes.
 
     Only the MSIS radius depends on nu_pk, so the MLWE estimates of `best` are reused and only
     the MSIS attacks are rerun. MSIS hardness falls as nu_pk grows, so nu_pk is found by bisection.
     """
-    if row.scheme != 'lhbts_opt' or best is None:
+    if best is None:
         return best
     cand, beta_h = best['candidate'], best['record']['beta_h']
     mlwe = {name: r for name, r in best['attacks'].items() if not name.startswith('sis')}

@@ -109,9 +109,8 @@ def _latex_row(row):
     if rec is None:
         return f'{N} & \\multicolumn{{15}}{{c}}{{no candidate passed ({row["status"]})}}'
     sizes = rec['sizes']
-    opt = rec['scheme'] == 'lhbts_opt'
-    sigma_r_prime = f'{math.log2(_num(rec["sigma_r_prime"])):.1f}' if opt else '--'
-    nu_1, nu_2, nu_pk = (str(rec['nu_1']), str(rec['nu_2']), str(rec.get('nu_pk', 0))) if opt else ('--',) * 3
+    sigma_r_prime = f'{math.log2(_num(rec["sigma_r_prime"])):.1f}'
+    nu_1, nu_2, nu_pk = str(rec['nu_1']), str(rec['nu_2']), str(rec.get('nu_pk', 0))
     mlwe, msis = _bits(row)
     return ' & '.join([
         str(N), f'({rec["n"]},{rec["m"]})', str(int(rec['q']).bit_length()), str(rec['gamma_c']),

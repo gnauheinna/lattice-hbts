@@ -1,6 +1,6 @@
 # Parameter search for L-HBTS
 
-This directory computes the L-HBTS parameters in Tables 6 and 7 of the paper. Attack costs come from the [lattice estimator](https://github.com/malb/lattice-estimator). In the code the scheme is called `lhbts_opt`; `lhbts` is an earlier unoptimized variant without bit-dropping that is not in the paper. Notation follows the paper; `docs/bounds.md` maps its symbols to the names in the code.
+This directory computes the L-HBTS parameters in Tables 6 and 7 of the paper. Attack costs come from the [lattice estimator](https://github.com/malb/lattice-estimator). In the code the scheme is called `lhbts_opt`. Notation follows the paper; `docs/bounds.md` maps its symbols to the names in the code.
 
 ## Prerequisites
 
@@ -67,5 +67,4 @@ python3 -B -m unittest discover -s parameters/tests -p test_paper_model.py
 
 ## Notes
 
-- The κ = 128 settings also compute the `lhbts` entries not included in the paper.
 - `configs/paper_settings_192_d512.json` and `configs/paper_settings_256.json` are additional settings that the paper does not use.

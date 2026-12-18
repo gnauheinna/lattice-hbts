@@ -1,5 +1,5 @@
 {
-  "description": "Paper-model study at kappa = 256, d = 512, for L-HBTSopt (same model as paper_settings.json). The 'runtime' profile bounds every hash-query count by the adversary's running time, so its maximum is 2^256; the 'literature' profile fixes Q_H = 2^60. Correctness failure is at most 2^-256, as in the security level; pairwise seeds have 2 kappa bits.",
+  "description": "Paper-model study at kappa = 256, d = 512, for L-HBTS (same model as paper_settings.json). The 'runtime' profile bounds every hash-query count by the adversary's running time, so its maximum is 2^256; the 'literature' profile fixes Q_H = 2^60. Correctness failure is at most 2^-256, as in the security level; pairwise seeds have 2 kappa bits.",
   "kappa": 256,
   "correctness_bits": 256,
   "kappa_cor": {
