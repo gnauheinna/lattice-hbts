@@ -119,7 +119,7 @@ report only the timings the paper uses.
 - The C core has no wire encoding yet; sizes come from the reference's codec.
 - Each Sign1 state may be used only once; the C core leaves this to the caller.
 
-## Authors and AI use
+## AI usage
 
 The code was generated with AI under the authors' direction:
 
