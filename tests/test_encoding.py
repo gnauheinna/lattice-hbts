@@ -150,7 +150,7 @@ class BitCodecTests(unittest.TestCase):
 
     def test_challenge_ranking_is_a_bijection(self):
         p = replace(toy_parameters(), degree=8, challenge_weight=3)
-        scheme = Scheme(p, optimized=False)
+        scheme = Scheme(p)
         self.assertEqual(scheme.challenge_space, 56 * 8)
         seen = set()
         for value in range(scheme.challenge_space):
@@ -262,7 +262,7 @@ class ParameterTests(unittest.TestCase):
         self.assertLess(PI_UPPER - pi_low, Fraction(1, 10**80))
 
     @staticmethod
-    def theorem_4_2(p, optimized):
+    def theorem_4_2(p):
         # Independent floating-point evaluation of Table 2 / Theorem 4.2.
         t = p.correctness_bits * math.log(2)
         ds, dn, n = p.degree * (p.rows + p.cols), p.degree * p.rows, p.parties
@@ -272,8 +272,6 @@ class ParameterTests(unittest.TestCase):
         tau2 = lambda s, d: s * math.sqrt(n / (2 * math.pi) * (d + 2 * math.sqrt(d * t) + 2 * t))
         tau_inf = lambda s, d: s * math.sqrt(n / math.pi * (math.log(2 * d) + t))
         key = p.challenge_weight * sk * math.sqrt(ds)
-        if not optimized:
-            return tau2(sr, ds + p.degree) + key, 0.0, 0.0
         e1, e2, epk = (1 << p.nu1) - 1, (1 << p.nu2) - 1, (1 << p.nu_pk) - 1
         response = tau2(sr, ds) + key + math.sqrt(dn) * (n * e1 + e2 + p.challenge_weight * epk)
         hint = (tau_inf(sr, dn) + key + n * e1 + p.challenge_weight * epk) / (1 << p.nu2)
@@ -284,13 +282,12 @@ class ParameterTests(unittest.TestCase):
         cases = (toy, replace(toy, nu_pk=3), replace(toy, nu1=0, nu2=0),
                  replace(toy, correctness_bits=40), exploratory_parameters())
         for p in cases:
-            for optimized in (False, True):
-                with self.subTest(p=p, optimized=optimized):
-                    bounds = p.bounds(optimized)
-                    response, nonce2, hint = self.theorem_4_2(p, optimized)
-                    self.assertEqual(bounds.response, math.ceil(response))
-                    self.assertEqual(bounds.nonce2, math.ceil(nonce2))
-                    self.assertEqual(bounds.hint, math.ceil(hint) + 1 if optimized else 0)
+            with self.subTest(p=p):
+                bounds = p.bounds()
+                response, nonce2, hint = self.theorem_4_2(p)
+                self.assertEqual(bounds.response, math.ceil(response))
+                self.assertEqual(bounds.nonce2, math.ceil(nonce2))
+                self.assertEqual(bounds.hint, math.ceil(hint) + 1)
 
     def test_hand_computed_theorem_4_2_bounds(self):
         p = toy_parameters(parties=4, threshold=2)
@@ -299,9 +296,7 @@ class ParameterTests(unittest.TestCase):
         # tau_2(163, 4, 64) = 505.65, K = 4 sqrt(2 pi 3 64) = 138.93,
         # sqrt(32)*(4*3 + 63) = 424.26, tau_2(11, 4, 16) = 108.75 and
         # tau_inf(163, 4, 32) = 348.02, so beta_h = ceil((348.02+138.93+12)/64)+1.
-        self.assertEqual(p.bounds(True), Bounds(1069, 109, 9))
-        # tau_2(163, 4, 80) + K = 526.99 + 138.93.
-        self.assertEqual(p.bounds(False), Bounds(666, 0, 0))
+        self.assertEqual(p.bounds(), Bounds(1069, 109, 9))
 
     def test_hand_computed_coarse_bounds(self):
         p = toy_parameters(parties=4, threshold=2)
@@ -309,26 +304,22 @@ class ParameterTests(unittest.TestCase):
         # ds=64, key term ceil(4 sqrt(2 pi 3 64))=139, nonce term
         # ceil(sqrt(2 pi 163 4 64))=513, rounding ceil(75*sqrt(32))=425, and
         # z2 term ceil(sqrt(2 pi 11 4 16))=67; hint ceil((652+12)/64)+1.
-        self.assertEqual(coarse.bounds(True), Bounds(1077, 67, 12))
-        # Without dropping, ceil(sqrt(2 pi 163 4 80))=573 and the key term is 139.
-        self.assertEqual(coarse.bounds(False), Bounds(712, 0, 0))
+        self.assertEqual(coarse.bounds(), Bounds(1077, 67, 12))
         # coarse_bounds ignores correctness_bits.
-        self.assertEqual(replace(coarse, correctness_bits=7).bounds(True), coarse.bounds(True))
+        self.assertEqual(replace(coarse, correctness_bits=7).bounds(), coarse.bounds())
 
     def test_hand_computed_public_key_rounding_bounds(self):
         p = replace(toy_parameters(parties=4, threshold=2), nu_pk=3, coarse_bounds=True)
         # The key error adds gamma_c*(2**3-1) = 28 to the rounding error
         # (4*3 + 63 + 28 = 103) and to the hint: ceil((652+12+28)/64)+1 = 12.
-        self.assertEqual(p.bounds(True), Bounds(652 + 583, 67, 12))
-        # The base construction ignores nu_pk.
-        self.assertEqual(p.bounds(False), Bounds(712, 0, 0))
+        self.assertEqual(p.bounds(), Bounds(652 + 583, 67, 12))
         # Theorem 4.2 adds the same 28 to (4) and (6): ceil(1068.84 + 28*sqrt(32))
         # and ceil((348.02 + 138.93 + 12 + 28)/64) + 1.
-        self.assertEqual(replace(p, coarse_bounds=False).bounds(True), Bounds(1228, 109, 10))
+        self.assertEqual(replace(p, coarse_bounds=False).bounds(), Bounds(1228, 109, 10))
 
     def test_zero_bit_drop_has_no_rounding_term(self):
         p = replace(toy_parameters(parties=4, threshold=2), nu1=0, nu2=0, coarse_bounds=True)
-        self.assertEqual(p.bounds(True), Bounds(652, 67, 653))
+        self.assertEqual(p.bounds(), Bounds(652, 67, 653))
 
     def test_invalid_correctness_parameters(self):
         for change in ({"correctness_bits": 0}, {"correctness_bits": True},

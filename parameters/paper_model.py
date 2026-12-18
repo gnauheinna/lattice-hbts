@@ -1,8 +1,8 @@
-"""Parameter model for L-HBTS and L-HBTSopt as written in the paper (main.tex).
+"""Parameter model for L-HBTS (lhbts_opt in the code) as written in the paper.
 
-The formulas follow figures/parameter-table.tex, the correctness theorem,
-the two unforgeability theorems and
-lem:selftarget-msis-hardness. Widths use the paper's convention
+The formulas follow the paper's Table 2, the correctness theorem (Theorem 4.2),
+the unforgeability theorem (Theorem 4.3) and the self-target MSIS lemma
+(Lemma 2.14). Widths use the paper's convention
 rho_s(x) = exp(-pi ||x||^2 / s^2); the estimator receives the standard
 deviation s / sqrt(2 pi).
 
@@ -21,18 +21,15 @@ models are supported:
 The pairwise-seed terms of the theorems are checked only in with_loss, as part
 of a total-bound check, for seeds of 2 kappa bits (Row.seed_bits).
 
-L-HBTSopt publishes t rounded by nu_pk bits (candidate key 'nu_pk', default 0);
+The public key is t rounded by nu_pk bits (candidate key 'nu_pk', default 0);
 paper_search.compress_pk chooses nu_pk after a candidate is confirmed.
 """
 import math
 import random
 from dataclasses import dataclass
-from decimal import Decimal as Dec, localcontext
+from decimal import Decimal as Dec, ROUND_CEILING, localcontext
 
-from bounds import PI, ceil, chal_set_size
-from parameters import rice_or_fixed
-
-SCHEMES = ('lhbts', 'lhbts_opt')
+SCHEMES = ('lhbts_opt',)
 LOSS_MODELS = ('no_loss', 'with_loss')
 # ADPS16 classical cost: rop = 2^(0.292 beta), as in the pinned estimator.
 ADPS16_EXPONENT = 0.292
@@ -44,6 +41,38 @@ CONTRIBUTION_WEIGHT = 0.1
 # Deterministic Miller-Rabin with these bases is exact below 3.3e24.
 MR_BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
 MR_DETERMINISTIC_LIMIT = 3317044064679887385961981
+# pi to 118 digits, more than any Decimal context here uses.
+PI = Dec('3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823')
+
+
+def ceil(x):
+    """Smallest integer at least x; exact for Decimal input."""
+    return int(Dec(x).to_integral_value(rounding=ROUND_CEILING))
+
+
+def chal_set_size(d, gamma_c):
+    """|ChalSet| for ChalSet = {c in R : ||c||_inf = 1, ||c||_1 = gamma_c}."""
+    return 2 ** gamma_c * math.comb(d, gamma_c)
+
+
+def rice_or_fixed(count, l1_bound, fixed_width):
+    """Size of the cheaper code for `count` signed integers of l1 norm at most l1_bound.
+
+    Rice coding with parameter p, after the signed-to-unsigned map, costs at most
+    count * (p + 1) + floor(2 * l1_bound / 2^p) bits. A fixed-width code costs
+    count * fixed_width bits. These are size bounds, not a wire-format encoder.
+    """
+    rice_bits, order = min((count * (p + 1) + (2 * l1_bound) // 2 ** p, p) for p in range(160))
+    fixed_bits = count * fixed_width
+    return dict(
+        order=order,
+        l1_bound=l1_bound,
+        rice_bits=rice_bits,
+        fixed_bits=fixed_bits,
+        mode='rice' if rice_bits < fixed_bits else 'fixed',
+        bytes=(min(rice_bits, fixed_bits) + 7) // 8,
+    )
+
 
 def log2_comb(n, k):
     return (math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)) / math.log(2)
@@ -114,8 +143,10 @@ class Row:
     seed_bits: int = None  # length of each pairwise seed seed_{i,j}; 2 kappa
 
     def __post_init__(self):
+        if self.scheme not in SCHEMES:
+            raise ValueError(f'Unknown scheme {self.scheme!r}; the paper has only {SCHEMES[0]!r}')
         if self.kappa_cor is None:
-            object.__setattr__(self, 'kappa_cor', self.correctness_bits + (1 if self.scheme == 'lhbts' else 2))
+            object.__setattr__(self, 'kappa_cor', self.correctness_bits + 2)
         if self.seed_bits is None:
             object.__setattr__(self, 'seed_bits', 2 * self.kappa)
         if self.correctness_bits < 1 or self.kappa_cor < 1:
@@ -245,19 +276,13 @@ def _sizes(row, d, n, m, q, gamma_c, nu_1, beta_z, beta_z_prime, beta_h, exact, 
     def width(bound):
         return (2 * math.ceil(bound)).bit_length()
 
-    if row.scheme == 'lhbts':
-        count = d * (n + m + 1)
-        codecs = dict(z=rice(count, l1(count, beta_z), width(beta_z)))
-        round1 = (d * n * q_bits + 7) // 8
-        round2 = (d * (n + m + 1) * q_bits + 7) // 8
-    else:
-        codecs = dict(
-            z_1=rice(d * m, l1(d * m, beta_z), width(beta_z)),
-            z_2=rice(d, l1(d, beta_z_prime), width(beta_z_prime)),
-            h=rice(d * n, d * n * beta_h, (2 * beta_h).bit_length()),
-        )
-        round1 = (d * n * (q_nu(q, nu_1) - 1).bit_length() + 7) // 8
-        round2 = (d * (m + 1) * q_bits + 7) // 8
+    codecs = dict(
+        z_1=rice(d * m, l1(d * m, beta_z), width(beta_z)),
+        z_2=rice(d, l1(d, beta_z_prime), width(beta_z_prime)),
+        h=rice(d * n, d * n * beta_h, (2 * beta_h).bit_length()),
+    )
+    round1 = (d * n * (q_nu(q, nu_1) - 1).bit_length() + 7) // 8
+    round2 = (d * (m + 1) * q_bits + 7) // 8
     signature = (chal_bits + 7) // 8 + sum(codec['bytes'] for codec in codecs.values())
     return dict(chal_bits=chal_bits, pk_bytes=pk, signature_bytes=signature, round1_bytes=round1,
                 round2_bytes=round2, communication_bytes=round1 + round2, codecs=codecs,
@@ -281,7 +306,6 @@ class Widths:
     log_delta: float      # log2 of delta
     main: float           # Euclidean Gaussian-sum radius plus the common key bound
     hint: float           # coefficientwise Gaussian-sum radius plus the common key bound
-    beta_z_lhbts: float
     beta_z_prime: float
 
 
@@ -292,10 +316,7 @@ def widths(row, n, m, gamma_c, sigma_sk, alpha):
     D = d * (n + m)
     B_c = math.sqrt(sigma_sk ** 2 * gamma_c / math.pi * (D + 2 * math.sqrt(D * gamma_c * t) + 2 * gamma_c * t))
     scale = math.sqrt(2 * math.pi * alpha * Q_2)
-    if row.scheme == 'lhbts':
-        sigma_r = sigma_r_prime = max(B_c, math.sqrt(gamma_c)) * scale
-    else:
-        sigma_r, sigma_r_prime = B_c * scale, math.sqrt(gamma_c) * scale
+    sigma_r, sigma_r_prime = B_c * scale, math.sqrt(gamma_c) * scale
     log_delta = -alpha * math.pi * Q_2 * (B_c ** 2 / sigma_r ** 2 + gamma_c / sigma_r_prime ** 2) / math.log(2)
     tc = row.kappa_cor * math.log(2)
     key = gamma_c * sigma_sk * math.sqrt(D)
@@ -307,21 +328,20 @@ def widths(row, n, m, gamma_c, sigma_sk, alpha):
         t=t, B_c=B_c, sigma_r=sigma_r, sigma_r_prime=sigma_r_prime, log_delta=log_delta,
         main=radius(sigma_r, D) + key,
         hint=sigma_r * math.sqrt(N * (math.log(2 * d * n) + tc) / math.pi) + key,
-        beta_z_lhbts=radius(sigma_r, D + d) + key,
         beta_z_prime=radius(sigma_r_prime, d),
     )
 
 
 def correctness_ok(row, dimension):
     """Exact integer comparison of 2^-Ds + events*2^-kappa_cor with the target."""
-    events = 1 if row.scheme == 'lhbts' else 3
+    events = 3
     exponent = max(dimension, row.kappa_cor, row.correctness_bits)
     return ((1 << (exponent - dimension)) + events * (1 << (exponent - row.kappa_cor))
             <= (1 << (exponent - row.correctness_bits)))
 
 
 def log2_collision(row, n, q, nu_1, sigma_r):
-    """log2 of C(Q_1, 2) xi^(dn) with xi^(nu) <= 3 2^(nu-1) (1/sigma_r + 1/q) (lem:gaussian-mod-q)."""
+    """log2 of C(Q_1, 2) xi^(dn) with xi^(nu) <= 3 2^(nu-1) (1/sigma_r + 1/q) (Lemma 2.10)."""
     xi = 1 / sigma_r + 1 / q
     if nu_1 >= 1:
         xi *= 3 * 2 ** (nu_1 - 1)
@@ -334,18 +354,14 @@ def screen_candidate(row, n, m, q, gamma_c, sigma_sk, alpha, nu_1, nu_2, w, radi
     d, N = row.d, row.N
     if not correctness_ok(row, d * (n + m)):
         return None
-    if row.scheme == 'lhbts':
-        beta_z, beta_z_prime, beta_h = w.beta_z_lhbts, 0.0, 0
-        beta_msis = math.sqrt(beta_z ** 2 + gamma_c)
-    else:
-        if nu_1 and 2 ** nu_1 >= q or nu_2 and 2 ** nu_2 >= q:
-            return None
-        beta_z = w.main + math.sqrt(d * n) * (N * (2 ** nu_1 - 1) + 2 ** nu_2 - 1)
-        beta_z_prime = w.beta_z_prime
-        beta_h = math.ceil((w.hint + N * (2 ** nu_1 - 1)) / 2 ** nu_2 * (1 + 1e-12)) + 1
-        if q_nu(q, nu_1) < 2 or q_nu(q, nu_2) < 2 * beta_h + 3:
-            return None
-        beta_msis = math.sqrt(beta_z ** 2 + beta_z_prime ** 2 + gamma_c)
+    if nu_1 and 2 ** nu_1 >= q or nu_2 and 2 ** nu_2 >= q:
+        return None
+    beta_z = w.main + math.sqrt(d * n) * (N * (2 ** nu_1 - 1) + 2 ** nu_2 - 1)
+    beta_z_prime = w.beta_z_prime
+    beta_h = math.ceil((w.hint + N * (2 ** nu_1 - 1)) / 2 ** nu_2 * (1 + 1e-12)) + 1
+    if q_nu(q, nu_1) < 2 or q_nu(q, nu_2) < 2 * beta_h + 3:
+        return None
+    beta_msis = math.sqrt(beta_z ** 2 + beta_z_prime ** 2 + gamma_c)
     radius = beta_msis * (1 if row.loss == 'no_loss' else 2)
     if radius >= min(radius_limit, q):
         return None
@@ -367,8 +383,6 @@ def derive(row, cand):
     d, N, n, m, q = row.d, row.N, cand['n'], cand['m'], cand['q']
     gamma_c, alpha, nu_1, nu_2 = cand['gamma_c'], cand['alpha'], cand['nu_1'], cand['nu_2']
     nu_pk = cand.get('nu_pk', 0)
-    if row.scheme == 'lhbts' and nu_pk:
-        raise ValueError('L-HBTS does not round the public key')
     with localcontext() as context:
         context.prec = 60
         pi = +PI
@@ -379,10 +393,7 @@ def derive(row, cand):
         B_c_sq = sigma_sk ** 2 * gamma_c / pi * (D + 2 * _dsqrt(D * gamma_c * t) + 2 * gamma_c * t)
         B_c = _dsqrt(B_c_sq)
         scale = _dsqrt(2 * pi * alpha * Q_2)
-        if row.scheme == 'lhbts':
-            sigma_r = sigma_r_prime = max(B_c, _dsqrt(gamma_c)) * scale
-        else:
-            sigma_r, sigma_r_prime = B_c * scale, _dsqrt(gamma_c) * scale
+        sigma_r, sigma_r_prime = B_c * scale, _dsqrt(gamma_c) * scale
         ln_delta = -alpha * pi * Q_2 * (B_c_sq / sigma_r ** 2 + gamma_c / sigma_r_prime ** 2)
         t_cor = row.kappa_cor * Dec(2).ln()
         key = gamma_c * sigma_sk * _dsqrt(D)
@@ -392,20 +403,14 @@ def derive(row, cand):
 
         main = radius(sigma_r, D) + key
         hint = sigma_r * _dsqrt(N * (Dec(2 * d * n).ln() + t_cor) / pi) + key
-        if row.scheme == 'lhbts':
-            beta_z = radius(sigma_r, D + d) + key
-            beta_z_prime, beta_h = Dec(0), 0
-            beta_msis = _dsqrt(beta_z ** 2 + gamma_c)
-            q_nu1 = q_nu2 = q_nu_pk = q
-        else:
-            # c (2^nu_pk t_hat - t) has l_inf norm at most pk_error. It enters beta_z and beta_h once
-            # (correctness) and beta_msis once more (extraction against the full t).
-            pk_error = gamma_c * (2 ** nu_pk - 1)
-            beta_z = main + _dsqrt(d * n) * (N * (2 ** nu_1 - 1) + 2 ** nu_2 - 1 + pk_error)
-            beta_z_prime = radius(sigma_r_prime, d)
-            beta_h = ceil((hint + N * (2 ** nu_1 - 1) + pk_error) / Dec(2) ** nu_2) + 1
-            beta_msis = _dsqrt((beta_z + _dsqrt(d * n) * pk_error) ** 2 + beta_z_prime ** 2 + gamma_c)
-            q_nu1, q_nu2, q_nu_pk = q_nu(q, nu_1), q_nu(q, nu_2), q_nu(q, nu_pk)
+        # c (2^nu_pk t_hat - t) has l_inf norm at most pk_error. It enters beta_z and beta_h once
+        # (correctness) and beta_msis once more (extraction against the full t).
+        pk_error = gamma_c * (2 ** nu_pk - 1)
+        beta_z = main + _dsqrt(d * n) * (N * (2 ** nu_1 - 1) + 2 ** nu_2 - 1 + pk_error)
+        beta_z_prime = radius(sigma_r_prime, d)
+        beta_h = ceil((hint + N * (2 ** nu_1 - 1) + pk_error) / Dec(2) ** nu_2) + 1
+        beta_msis = _dsqrt((beta_z + _dsqrt(d * n) * pk_error) ** 2 + beta_z_prime ** 2 + gamma_c)
+        q_nu1, q_nu2, q_nu_pk = q_nu(q, nu_1), q_nu(q, nu_2), q_nu(q, nu_pk)
         factor = 1 if row.loss == 'no_loss' else 2
         sizes = _sizes(row, d, n, m, q, gamma_c, nu_1, beta_z, beta_z_prime, beta_h, exact=True, nu_pk=nu_pk)
         record = dict(
@@ -417,7 +422,7 @@ def derive(row, cand):
             nu_1=nu_1, nu_2=nu_2, nu_pk=nu_pk, q_nu1=q_nu1, q_nu2=q_nu2, q_nu_pk=q_nu_pk,
             t=t, B_c=B_c, sigma_r=sigma_r, sigma_r_prime=sigma_r_prime, log2_delta=ln_delta / Dec(2).ln(),
             correctness_bits=row.correctness_bits, kappa_cor=row.kappa_cor, t_cor=t_cor, D_s=D, D_r=D + d,
-            correctness_random_events=1 if row.scheme == 'lhbts' else 3,
+            correctness_random_events=3,
             response_pre_rounding=main, hint_pre_rounding=hint, key_bound=key,
             beta_z=beta_z, beta_z_prime=beta_z_prime, beta_h=beta_h, beta_msis=beta_msis,
             msis_radius=factor * beta_msis, log2_collision=log2_collision(row, n, q, nu_1, float(sigma_r)),
@@ -426,7 +431,7 @@ def derive(row, cand):
     checks = dict(
         q_prime=is_prime(q), q_ntt=q % (2 * d) == 1, q_above_N=N < q,
         q_nu1_at_least_2=q_nu1 >= 2, q_nu_pk_at_least_2=q_nu_pk >= 2,
-        q_nu2_hint=row.scheme == 'lhbts' or q_nu2 >= 2 * beta_h + 3,
+        q_nu2_hint=q_nu2 >= 2 * beta_h + 3,
         nu_below_log_q=2 ** nu_1 < q and 2 ** nu_2 < q,
         msis_radius_below_q=record['msis_radius'] < q,
         delta_at_least_e_inv=ln_delta >= -1,

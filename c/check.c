@@ -93,7 +93,7 @@ static void check_bounds(const kat_t *kat, const lhbts_pk *pk) {
         {"nonce2", &p.bound_nonce2, tight(kat->norm_nonce2)},
         {"hint", &p.bound_hint, kat->norm_hint},
     };
-    for (int i = 0; i < (p.optimized ? 3 : 1); i++) {
+    for (int i = 0; i < 3; i++) {
         const uint64_t saved = *cases[i].bound;
         *cases[i].bound = cases[i].value;
         CHECK(lhbts_verify(&p, pk, kat->msg, kat->msg_len, kat->sig_c, kat->sig_z, kat->sig_h) == 1,
@@ -268,7 +268,7 @@ static void check_file(const char *path) {
     CHECK(rc == LHBTS_OK, "combine returned %d", rc);
     CHECK(!memcmp(c, kat.sig_c, n), "signature challenge");
     CHECK(same(z, kat.sig_z, zlen), "signature response z");
-    if (p->optimized) CHECK(same(h, kat.sig_h, wlen), "signature hint h");
+    CHECK(same(h, kat.sig_h, wlen), "signature hint h");
     CHECK(lhbts_verify(p, &pk, kat.msg, kat.msg_len, kat.sig_c, kat.sig_z, kat.sig_h) == 1,
           "honest signature rejected");
     check_bounds(&kat, &pk);
@@ -293,7 +293,7 @@ static void check_file(const char *path) {
                   "Sign1 with fused=%d lazy=%d", fused, lazy);
             rc = lhbts_combine(ref, &pk, kat.msg, kat.msg_len, &tr, kat.responses, c, z, h);
             CHECK(rc == LHBTS_OK && !memcmp(c, kat.sig_c, n) && same(z, kat.sig_z, zlen) &&
-                      (!p->optimized || same(h, kat.sig_h, wlen)),
+                      same(h, kat.sig_h, wlen),
                   "Combine with fused=%d lazy=%d", fused, lazy);
             CHECK(lhbts_verify(ref, &pk, kat.msg, kat.msg_len, kat.sig_c, kat.sig_z, kat.sig_h) == 1,
                   "Verify with fused=%d lazy=%d", fused, lazy);

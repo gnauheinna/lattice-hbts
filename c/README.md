@@ -1,40 +1,61 @@
 # C core
 
-The fast implementation in this repository, and the source of the paper's
-running times (Section 7); the [top-level README](../README.md) has a reader
-guide, and the Python reference is the version to read next to the paper. It
-implements the arithmetic and protocol operations of L-HBTSopt (the paper's
-L-HBTS, with bit dropping, Fig. 3) and of L-HBTS (an earlier variant without
-bit dropping, which the paper no longer contains), for timings that can be
-compared with compiled implementations of other schemes. It is compatible byte for byte with the Python reference in
-[`../lhbts`](../lhbts/README.md): same random-oracle instantiations (`H_A`,
-`H_b`, `H_c`, `H_msk` over SHAKE256), framing, packing, rounding, and the exact
-Gaussian sampler, which consumes randomness exactly as the reference does.
-Every value, including every sampled coefficient, is checked against that
-reference.
+The fast implementation of L-HBTS (Fig. 3), and the source of the paper's
+running times (Section 7). It is compatible byte for byte with the Python
+reference in [`../lhbts`](../lhbts/README.md): same random-oracle
+instantiations (`H_A`, `H_b`, `H_c`, `H_msk` over SHAKE256), framing, packing,
+rounding, and the exact Gaussian sampler, which consumes randomness exactly as
+the reference does. Every value, including every sampled coefficient, is
+checked against vectors written by the reference.
+
+## Requirements
+
+- A C11 compiler with `unsigned __int128` (GCC or Clang), and `make`.
+- `python3`, to write the vectors with the Python reference.
+- Optional: an ARM CPU with the SHA3 instructions (Apple M-series, recent Arm
+  servers), for the faster Keccak build `KECCAK=armv8-sha3`.
+
+The default build has no other dependencies. Run the commands below in this
+directory.
+
+## Checking the C core against the reference
 
 ```sh
-make test                    # generate vectors from ../lhbts, then check the C core
+make test                    # write vectors with ../lhbts, then check the C core: a few minutes
+make test KECCAK=armv8-sha3  # the same with the SHA3-instruction Keccak
 make test-sanitize           # the same checks under UBSan (+ ASan on Linux, guard malloc on macOS)
-make bench                   # time each operation, then full-threshold sessions (T = N)
-make bench-losses            # the same for the Table 7 rows, with reduction losses
-make test KECCAK=armv8-sha3  # any target, with the ARMv8 SHA3-instruction Keccak
-make test-all                # test and test-sanitize with both backends
+make test-all                # test and test-sanitize with both Keccak backends
 ```
 
-Requires a C11 compiler with `unsigned __int128` (GCC or Clang) and `python3`
-for the vectors. The default build has no other dependencies.
+`make test` ends with `1421 checks, 0 failures (Keccak backend: portable)`;
+most of its time is the Python reference writing the vectors.
+[What the checks cover](#what-the-checks-cover) lists what is compared.
 
-## Keccak backends
+## Timings
 
-`KECCAK=portable` (default) uses the plain-C permutation in `fips202.c`.
-`KECCAK=armv8-sha3` uses two assembly cores vendored unmodified from XKCP
-(`third_party/xkcp`, from mlkem-native; MIT license option): a single-state and
-a two-state Keccak-p[1600] using the ARMv8 SHA3 instructions, for CPUs with
-FEAT_SHA3 (Apple M-series, recent Arm servers). Only the permutation changes;
-outputs are identical, and both backends pass the same checks. Each backend
-builds into `build/<backend>`, and both binaries print which one they use:
-report portable and accelerated timings separately.
+```sh
+make bench                    # Table 6 parameters: about 2 minutes
+make bench-losses             # Table 7 parameters, with reduction losses: about 8 minutes
+make bench KECCAK=armv8-sha3  # either target, with the SHA3-instruction Keccak
+```
+
+- `make bench` first times each operation at N = 1024 with the Table 6
+  parameters for Q_H = 2^60 and Q_H ≤ t_A. It then runs complete signing
+  sessions at full threshold (T = N) for N = 4, 16, 64, 256 and 1024, with
+  the Table 6 parameters for Q_H = 2^60, and prints mean times per party for
+  Sign1, Sign2 and their sum, then Combine, Verify, the total serial time and
+  the dealer's key generation. It stops with an error if any signature does
+  not verify.
+- `make bench-losses` does the same with the Table 7 parameters, in both
+  query-count settings.
+- The binary takes options: `build/portable/bench [--sessions=K] [--raw]
+  [--max-signers=K] vectors.kat ... rows.params ...`. `--sessions=K` sets the
+  number of timed sessions per N (default 5, 5, 5, 2 and 1), `--raw` adds a
+  machine-readable line per N with medians, and `--max-signers=K` skips N > K.
+- The times above are on an Apple M4. The paper's Tables 4 and 5 and Fig. 5
+  come from [`../bench-compare`](../bench-compare/README.md), which runs the
+  same sessions many more times, next to Threshold Raccoon and Ringtail on one
+  machine.
 
 ## Files
 
@@ -50,7 +71,31 @@ report portable and accelerated timings separately.
 | `bench.c` | Single-threaded timings of each operation and of complete full-threshold sessions |
 | `third_party/xkcp` | The two vendored SHA3-instruction cores, with provenance and license |
 
-## Performance structure
+## Limitations
+
+- **Distributed key generation.** As in the paper and the reference, keys come
+  from a trusted dealer (`lhbts_keygen`).
+- **Signature wire encoding** (challenge ranking and Rice coding, in
+  `lhbts/scheme.py`) and **parameter/bound derivation**: these come from the
+  Python reference or the vector files.
+- **Signer state.** The single-use rule for each Sign1 execution, and checks
+  that a share belongs to a public key, are left to the caller.
+- **Side channels.** The code is not written or reviewed to be constant time.
+
+## Technical details
+
+### Keccak backends
+
+`KECCAK=portable` (default) uses the plain-C permutation in `fips202.c`.
+`KECCAK=armv8-sha3` uses two assembly cores vendored unmodified from XKCP
+(`third_party/xkcp`, from mlkem-native; MIT license option): a single-state and
+a two-state Keccak-p[1600] using the ARMv8 SHA3 instructions, for CPUs with
+FEAT_SHA3 (Apple M-series, recent Arm servers). Only the permutation changes;
+outputs are identical, and both backends pass the same checks. Each backend
+builds into `build/<backend>`, and both binaries print which one they use:
+report portable and accelerated timings separately.
+
+### Performance structure
 
 Every fast path has a reference path with identical results, and the checker
 runs both on every vector set.
@@ -80,10 +125,10 @@ with no approximation of pi. Its only departure from the ideal distribution is
 an abort after `2^40` consecutive successes in the Laplace proposal's geometric
 part, an event of probability `e^(-2^40)`. It is variable time.
 
-## What the checks cover
+### What the checks cover
 
 For each parameter set in `gen_vectors.py` (toy, exploratory, rows without
-reduction losses (Table 6, and L-HBTS) including both N = 1024 settings, two
+reduction losses (Table 6) including both N = 1024 settings, two
 Table 7 rows with reduction losses (the largest modulus, `q < 2^59`, and
 variance, `v_r` near `2^90`, at N = 1024; and a full signer set at N = 4 with
 `gamma_c = 63`), and toy sets with moduli just
@@ -114,56 +159,33 @@ ones, on edge and pseudo-random operands and on copies of the same generator
 state (`lhbts_gauss_selftest`), and `mont_reduce` against `u128 % q` up to its
 largest input.
 
-## Not implemented yet
+### What the benchmark measures
 
-- **Distributed key generation.** As in the paper and the reference, keys come
-  from a trusted dealer (`lhbts_keygen`).
-- **Signature wire encoding** (challenge ranking and Rice coding, in
-  `lhbts/scheme.py`) and **parameter/bound derivation**: these come from the
-  Python reference or the vector files.
-- **Signer state.** The single-use rule for each Sign1 execution, and checks
-  that a share belongs to a public key, are left to the caller.
-- **Side channels.** The code is not written or reviewed to be constant time.
+`make bench` checks that the timed calls reproduce the reference outputs before
+timing them. Sign1 is timed in full, drawing from an OS-seeded generator; most
+of its cost is Gaussian sampling (about 5,400 coefficients per party).
 
-## Timings
-
-`make bench` runs each operation on the prior-work L-HBTSopt and running-time
-L-HBTS rows at N = 1024, after checking that the timed calls reproduce the
-reference outputs. Sign1 is timed in full, drawing from an OS-seeded
-generator; most of its cost is Gaussian sampling (about 5,400 coefficients per
-party).
-
-It then runs complete full-threshold sessions, T = N, for the prior-work
-rows without reduction losses (Table 6) at N = 4, 16, 64, 256, and 1024 (both
-variants), as Threshold Raccoon and Ringtail report theirs. `make bench-losses`
-runs the same sessions for the Table 7 rows, the parameters with reduction
-losses (L-HBTSopt, both query-count settings), after timing each operation at
-the prior-work N = 1024 row of Table 7. `gen_vectors.py` writes a parameter
-file for every row of Tables 6 and 7 (and of L-HBTS) with T = N
-(`build/params/paper-<setting>-<variant>-N<n>.params`
-and `paper-losses-<setting>-opt-N<n>.params`: parameters, bounds, variances,
-and parameter identifier, without keys). For each, the dealer
-generates keys for all N parties (Shamir sharing of degree N - 1; this one-time
-step is timed separately), every party runs Sign1 and Sign2 on the real
-first-round messages of all the others, Combine forms the signature, and the
-benchmark exits with an error unless Verify accepts every one. Rows run 5, 5,
-5, 2, and 1 sessions (`--sessions=K` overrides this); rows with N <= 64 first
-run one untimed, verified warm-up session. It reports means, as Threshold
-Raccoon and Ringtail do:
+The sessions are full-threshold, T = N, as Threshold Raccoon and Ringtail
+report theirs. `gen_vectors.py` writes a parameter file for every row of
+Tables 6 and 7 with T = N (`build/params/paper-<setting>-opt-N<n>.params` and
+`paper-losses-<setting>-opt-N<n>.params`: parameters, bounds, variances, and
+parameter identifier, without keys). For each, the dealer generates keys for
+all N parties (Shamir sharing of degree N - 1; this one-time step is timed
+separately), every party runs Sign1 and Sign2 on the real first-round messages
+of all the others, Combine forms the signature, and the benchmark exits with an
+error unless Verify accepts every one. Rows with N <= 64 first run one untimed,
+verified warm-up session. It reports means, as Threshold Raccoon and Ringtail
+do:
 - per party, for Sign1, Sign2 and their sum: a session's total over its N
   parties divided by N, averaged over sessions;
 - per session: Combine, Verify, and total serial time;
 - the dealer's key generation, both in total and divided by N.
 
-`--raw` adds a machine-readable line per row with the medians as well. A
-session with N = 1024 takes tens of seconds on one core, and
-`--max-signers=K` skips rows with N > K. All parties run serially in one
-process, without networking, so a session's total is the work of all N
-parties, not the latency of a distributed run. [`../bench-compare`](../bench-compare/README.md)
-runs the same sessions next to Threshold Raccoon and Ringtail on one machine.
-Its README has the results on an Apple M4.
+A session with N = 1024 takes tens of seconds on one core. All parties run
+serially in one process, without networking, so a session's total is the work
+of all N parties, not the latency of a distributed run.
 
 For large `|SS|`, Sign2 is dominated by expanding the `2(|SS| - 1)` pairwise
-masks with SHAKE256 (about 40 MB at `|SS| = 1024` for L-HBTSopt) and hashing
+masks with SHAKE256 (about 40 MB at `|SS| = 1024`) and hashing
 the transcript of all first-round messages, so the Keccak backend, and the
 choice of XOF for `H_msk`, matter for comparisons.

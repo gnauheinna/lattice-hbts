@@ -17,17 +17,14 @@ class CommandLineTests(unittest.TestCase):
             main(arguments)
         return json.loads(output.getvalue())
 
-    def test_demo_both_variants_with_nonconsecutive_signers(self):
+    def test_demo_with_nonconsecutive_signers(self):
         result = self.invoke(["demo", "--seed", "00112233", "--signers", "1,3,5"])
-        self.assertEqual([r["variant"] for r in result["runs"]], ["base", "optimized"])
-        for run in result["runs"]:
-            self.assertTrue(run["all_signatures_verified"])
-            self.assertEqual(run["selected_signers"], [1, 3, 5])
-            sizes = run["sizes"]
-            self.assertEqual(sizes["total_outgoing_bytes"], 3*sizes["outgoing_bytes_per_party"])
-        base, optimized = (r["sizes"] for r in result["runs"])
-        self.assertLess(optimized["signature_bytes"], base["signature_bytes"])
-        self.assertLess(optimized["outgoing_bytes_per_party"], base["outgoing_bytes_per_party"])
+        self.assertEqual(len(result["runs"]), 1)
+        run = result["runs"][0]
+        self.assertTrue(run["all_signatures_verified"])
+        self.assertEqual(run["selected_signers"], [1, 3, 5])
+        sizes = run["sizes"]
+        self.assertEqual(sizes["total_outgoing_bytes"], 3*sizes["outgoing_bytes_per_party"])
 
     def test_parameters_export_custom_benchmark_and_report(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -35,7 +32,7 @@ class CommandLineTests(unittest.TestCase):
             report = Path(folder) / "report.json"
             self.invoke(["parameters", "--output", str(config)])
             result = self.invoke(["benchmark", "--parameters", str(config), "--iterations", "2",
-                                  "--variant", "optimized", "--seed", "ff", "--output", str(report)])
+                                  "--seed", "ff", "--output", str(report)])
             self.assertEqual(result, json.loads(report.read_text()))
             self.assertEqual(result["runs"][0]["iterations"], 2)
 

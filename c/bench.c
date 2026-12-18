@@ -216,8 +216,8 @@ static void bench_file(const char *path) {
     const size_t n = p->degree, wlen = (size_t)p->rows * n, zlen = (size_t)p->resp_polys * n;
     unsigned bits = 0;
     while (bits < 64 && (p->q >> bits)) bits++;
-    printf("%s: %s, N = %u, n x m = %u x %u, d = %u, q < 2^%u (medians)\n", kat.name,
-           p->optimized ? "L-HBTSopt" : "L-HBTS", p->parties, p->rows, p->cols, p->degree, bits);
+    printf("%s: L-HBTS, N = %u, n x m = %u x %u, d = %u, q < 2^%u (medians)\n", kat.name,
+           p->parties, p->rows, p->cols, p->degree, bits);
 
     lhbts_pk pk;
     uint64_t *w = must(calloc(wlen, sizeof *w)), *z = must(calloc(zlen, sizeof *z));
@@ -254,9 +254,8 @@ static void bench_file(const char *path) {
     if (lhbts_rng_init_system(rng)) { fprintf(stderr, "bench: no system entropy\n"); exit(1); }
     BENCH_REPS("Gaussian sample at v_r (one coefficient)", 1000,
                (void)lhbts_gauss_sample_mod(&p->gauss_nonce, rng, p->q));
-    if (p->optimized)
-        BENCH_REPS("Gaussian sample at v_r' (one coefficient)", 1000,
-                   (void)lhbts_gauss_sample_mod(&p->gauss_nonce2, rng, p->q));
+    BENCH_REPS("Gaussian sample at v_r' (one coefficient)", 1000,
+               (void)lhbts_gauss_sample_mod(&p->gauss_nonce2, rng, p->q));
     BENCH("Sign1 per party, with sampling",
           lhbts_sign1(p, &pk, rng, kat.msg, kat.msg_len, nonce, w));
     BENCH("  of which: without sampling",

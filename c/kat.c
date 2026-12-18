@@ -154,7 +154,8 @@ static void read_header(reader *r, kat_t *kat) {
     if (!name) fail(r, "name", name);
     snprintf(kat->name, sizeof kat->name, "%s", name);
     lhbts_params *p = &kat->p;
-    p->optimized = (int)scalar(r, "optimized");
+    /* Kept from when the code had two variants: only 1 (bit dropping) remains. */
+    if (scalar(r, "optimized") != 1) fail(r, "optimized (only 1 is supported)", NULL);
     p->degree = (unsigned)scalar(r, "degree");
     p->q = scalar(r, "modulus");
     p->rows = (unsigned)scalar(r, "rows");
@@ -289,7 +290,7 @@ void kat_load(kat_t *kat, const char *path) {
     kat->challenge = challenge(r, "challenge", n);
     kat->sig_c = challenge(r, "sig_c", n);
     kat->sig_z = vec(r, "sig_z", resp * n, NULL);
-    kat->sig_h = vec(r, "sig_h", p->optimized ? rows * n : 0, NULL);
+    kat->sig_h = vec(r, "sig_h", rows * n, NULL);
     if (scalar(r, "verify") != 1) fail(r, "honest verdict", NULL);
     expect(r, "norms");
     kat->norm_response = wide_number(r);
@@ -308,7 +309,7 @@ void kat_load(kat_t *kat, const char *path) {
         t->msg = bytes(r, "message", &t->len);
         t->c = challenge(r, "c", n);
         t->z = vec(r, "z", resp * n, NULL);
-        t->h = vec(r, "h", p->optimized ? rows * n : 0, NULL);
+        t->h = vec(r, "h", rows * n, NULL);
     }
     expect(r, "end");
     if (token(r)) fail(r, "trailing data", NULL);

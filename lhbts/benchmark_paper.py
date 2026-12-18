@@ -2,8 +2,7 @@
 
     python3 -m lhbts.benchmark_paper --output-dir benchmark-results
 
-For every row without reduction losses (Table 6, and the rows of the variant
-without bit dropping that the code keeps) and every L-HBTSopt row with them
+For every row without reduction losses (Table 6) and every row with them
 (Table 7), run dealer key generation and an honest signing session under the
 verification bounds of Table 2 / Theorem 4.2, with which the paper selected and
 sized the rows. Record the byte lengths of the encoded public key, signature
@@ -49,12 +48,12 @@ def spread(parties, size):
     return tuple(1 + k * parties // size for k in range(size))
 
 
-def measure(setting, optimized, losses, parties, full_set_max, rng):
+def measure(setting, losses, parties, full_set_max, rng):
     # |SS| = N stresses the correctness bounds; larger N use a small set.
     full = parties <= full_set_max
-    params = paper_parameters(optimized, parties, threshold=parties if full else 3,
+    params = paper_parameters(parties, threshold=parties if full else 3,
                               setting=setting, losses=losses)
-    scheme = Scheme(params, optimized=optimized)
+    scheme = Scheme(params)
     pk, shares = scheme.keygen(rng)
     selected = tuple(range(1, parties + 1)) if full else spread(parties, 3)
     signers = {i: scheme.signer(pk, shares[i - 1], rng) for i in selected}
@@ -80,23 +79,19 @@ def measure(setting, optimized, losses, parties, full_set_max, rng):
 
     # How close the honest signature came to each bound (1.0 = rejected).
     norms, bounds = scheme.signature_norms(pk, MESSAGE, signature), scheme.bounds
-    margins = {"response": math.sqrt(norms["response"]) / bounds.response}
-    if optimized:
-        margins.update(nonce2=math.sqrt(norms["nonce2"]) / bounds.nonce2,
-                       hint=norms["hint"] / bounds.hint, hint_norm=norms["hint"])
-    row = {
-        "setting": setting, "variant": "optimized" if optimized else "base",
-        "losses": losses, "parties": parties, "signers": len(selected), "verified": True,
+    margins = {"response": math.sqrt(norms["response"]) / bounds.response,
+               "nonce2": math.sqrt(norms["nonce2"]) / bounds.nonce2,
+               "hint": norms["hint"] / bounds.hint, "hint_norm": norms["hint"]}
+    printed = (PRINTED_WITH_LOSSES if losses else PRINTED_NO_LOSSES)[setting][parties][2:]
+    return {
+        "setting": setting, "losses": losses, "parties": parties, "signers": len(selected), "verified": True,
         "parameters": params.to_dict(), "bounds": vars(bounds),
         "payload_bytes": measured, "payload_kb": sizes_kb,
         "communication_kb": kb(measured["round1"] + measured["round2"]),
         "honest_margins": margins,
+        "printed_kb": dict(zip(SIZES, printed)),
+        "matches_printed": tuple(sizes_kb[key] for key in SIZES) == printed,
     }
-    if optimized:  # The paper prints sizes for L-HBTSopt only.
-        printed = (PRINTED_WITH_LOSSES if losses else PRINTED_NO_LOSSES)[setting][parties][2:]
-        row["printed_kb"] = dict(zip(SIZES, printed))
-        row["matches_printed"] = tuple(sizes_kb[key] for key in SIZES) == printed
-    return row
 
 
 def main(argv=None):
@@ -122,15 +117,13 @@ def main(argv=None):
         "rows": [],
     }
     for setting in settings:
-        for optimized, losses in ((False, False), (True, False), (True, True)):
+        for losses in (False, True):
             for parties in PARTIES:
                 start = perf_counter_ns()
-                report["rows"].append(measure(setting, optimized, losses, parties,
-                                              args.full_set_max, rng))
-                log("%s %s%s N=%d (%.0f s)" % (setting, "opt" if optimized else "base",
-                                               "-losses" if losses else "", parties,
-                                               (perf_counter_ns() - start) / 1e9))
-    checked = [row for row in report["rows"] if "matches_printed" in row]
+                report["rows"].append(measure(setting, losses, parties, args.full_set_max, rng))
+                log("%s%s N=%d (%.0f s)" % (setting, " losses" if losses else "", parties,
+                                            (perf_counter_ns() - start) / 1e9))
+    checked = report["rows"]
     report["all_match_printed"] = all(row["matches_printed"] for row in checked)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "lhbts-benchmarks.json").write_text(json.dumps(report, indent=2) + "\n")

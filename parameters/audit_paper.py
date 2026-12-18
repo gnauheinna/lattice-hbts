@@ -1,10 +1,10 @@
 """Recheck saved paper results and export their tables without rerunning Sage.
 
-python3 parameters/toolkit/audit_paper.py --run RUN_DIR --out NEW_DIR
-Copy NEW_DIR/tables.tex to figures/concrete-parameter-tables.tex after review.
+python3 parameters/audit_paper.py --run RUN_DIR --out NEW_DIR
 """
 import argparse
 import hashlib
+import sys
 from pathlib import Path
 
 from paper_model import Row, derive
@@ -34,7 +34,9 @@ def audit_record(fields, saved):
 def export(run, out, baseline):
     rows = read_json(run / 'paper-rows.json')
     summary = read_json(run / 'summary.json')
-    if not summary['passed'] or not summary['archive_unchanged']:
+    if 'estimator_unchanged' not in summary:
+        raise ValueError(f'{run} was written by an earlier version of run.py; rerun the search')
+    if not summary['passed'] or not summary['estimator_unchanged']:
         raise ValueError('The search did not finish successfully with unchanged estimator sources')
     previous = read_json(baseline)['previous']
     start_hashes = read_json(run / 'source-hashes.json')
@@ -79,4 +81,8 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--baseline', type=Path, default=ROOT / 'configs/paper_baseline.json')
     args = parser.parse_args()
-    export(args.run, args.out, args.baseline)
+    try:
+        export(args.run, args.out, args.baseline)
+    except (ValueError, FileNotFoundError, FileExistsError) as exc:
+        print('ERROR:', exc, file=sys.stderr)
+        raise SystemExit(2)

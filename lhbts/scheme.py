@@ -1,9 +1,7 @@
-"""KGen, Sign1, Sign2, Combine, Ver for L-HBTSopt and the earlier L-HBTS.
+"""KGen, Sign1, Sign2, Combine, Ver for L-HBTS, following the paper's Fig. 3.
 
-L-HBTSopt (optimized=True) follows the paper's L-HBTS, Fig. 3; L-HBTS
-(optimized=False) is an earlier variant without bit dropping, which the paper
-no longer contains. Wire sizes follow the paper's size accounting
-(Section 6.2). Python is not constant time. See README.md.
+Wire sizes follow the paper's size accounting (Section 6.2). Python is not
+constant time. See README.md.
 """
 
 from dataclasses import dataclass
@@ -35,8 +33,8 @@ class PublicKey:
     # Split the secret as (s0, s1), with rows and cols polynomials respectively.
     # A has dimension rows x cols and is expanded from the public seed
     # (Remark 4.1); only the seed is transmitted. t = s0 + A*s1 has rows
-    # polynomials. In the optimized variant t holds t_hat = round(t, nu_pk)
-    # modulo q_{nu_pk} (Fig. 3, KeyGen line 5); with nu_pk = 0 this is t itself.
+    # polynomials. The key holds t_hat = round(t, nu_pk) modulo q_{nu_pk}
+    # (Fig. 3, KeyGen line 5); with nu_pk = 0 this is t itself.
     seed: bytes
     A: Matrix
     t: Vector
@@ -58,8 +56,8 @@ class SecretShare:
 @dataclass(frozen=True)
 class Signature:
     # c has challenge_weight nonzero coefficients, each +1 or -1.
-    # Base z = (z0, z1, z2), with rows, cols, and 1 polynomials per block.
-    # Optimized z = (z1, z2); h has rows polynomials modulo q2.
+    # z = (z1, z2), with cols and 1 polynomials; h has rows polynomials
+    # modulo q2.
     c: Poly
     z: Vector
     h: Optional[Vector] = None
@@ -101,33 +99,32 @@ def lagrange_coefficients(signers, q):
 class Scheme:
     # Shared parameters and protocol operations. 
     # Each Signer below owns a party's secret share, randomness source, and execution records.
-    def __init__(self, parameters: Parameters, optimized=True, backend="auto"):
-        if not isinstance(parameters, Parameters) or type(optimized) is not bool:
+    def __init__(self, parameters: Parameters, backend="auto"):
+        if not isinstance(parameters, Parameters):
             raise ValueError("invalid scheme configuration")
         self.p = parameters
-        self.optimized = optimized
         self.ring = Ring(parameters.degree, parameters.modulus, backend=backend)
-        self.bounds = parameters.bounds(optimized)
+        self.bounds = parameters.bounds()
         # q1 is the first-round commitment modulus; q2 is the modulus of the
-        # rounded aggregate and hint. The base variant uses q throughout.
+        # rounded aggregate and hint.
         self.q1 = rounded_modulus(parameters.modulus, parameters.nu1)
         self.q2 = rounded_modulus(parameters.modulus, parameters.nu2)
-        # Modulus of the published key vector: q_{nu_pk} if optimized, else q.
-        self.qpk = rounded_modulus(parameters.modulus, parameters.nu_pk) if optimized \
-            else parameters.modulus
-        if optimized and self.q2 < 2 * self.bounds.hint + 3:
+        # Modulus of the published key vector: q_{nu_pk}.
+        self.qpk = rounded_modulus(parameters.modulus, parameters.nu_pk)
+        if self.q2 < 2 * self.bounds.hint + 3:
             raise ValueError("q_nu2 must be >= 2*hint_bound+3 (correctness theorem)")
-        # Bind hashes and wire formats to the variant and every parameter.
+        # Bind hashes and wire formats to every parameter. The label
+        # "optimized" dates from when the code had two variants; it is kept
+        # because changing it would change every derived value.
         # Arithmetic backend selection does not change this identifier.
         config = json.dumps(parameters.to_dict(), sort_keys=True,
                             separators=(",", ":")).encode("ascii")
         self.parameter_id = hashlib.sha256(frame(
-            b"parameters", b"optimized" if optimized else b"base", config)).digest()[:16]
+            b"parameters", b"optimized", config)).digest()[:16]
         # Integer variances: the C core reproduces these samplers exactly.
         self._key_sampler = GaussianSampler(int(parameters.secret_variance))
         self._nonce_sampler = GaussianSampler(int(parameters.nonce_variance))
-        self._nonce2_sampler = GaussianSampler(int(
-            parameters.nonce2_variance if optimized else parameters.nonce_variance))
+        self._nonce2_sampler = GaussianSampler(int(parameters.nonce2_variance))
         # Public matrices expanded from seeds; caching public data is safe.
         self._matrices = {}
         # |ChalSet| = 2**w * binomial(n, w); a challenge uses ceil(log2) bits.
@@ -137,8 +134,8 @@ class Scheme:
 
     @property
     def response_polynomials(self):
-        # Optimized responses omit z0; both variants retain the final z2 block.
-        return self.p.cols + 1 if self.optimized else self.p.rows + self.p.cols + 1
+        # Responses omit z0: (z1, z2).
+        return self.p.cols + 1
 
     def _vector(self, value, count, modulus=None):
         # Protocol objects must already be canonical. Unlike ring arithmetic,
@@ -175,9 +172,7 @@ class Scheme:
         self._vector(pk.t, self.p.rows, self.qpk)
 
     def _key_vector(self, pk):
-        # The verifier's stand-in for t: 2**nu_pk * t_hat if optimized (Fig. 3).
-        if not self.optimized:
-            return pk.t
+        # The verifier's stand-in for t: 2**nu_pk * t_hat (Fig. 3).
         return tuple(self.ring.scale(x, 1 << self.p.nu_pk) for x in pk.t)
 
     @staticmethod
@@ -199,7 +194,7 @@ class Scheme:
     def _commitments(self, commitments):
         ids = self._ids(commitments)
         for i in ids:
-            self._vector(commitments[i], self.p.rows, self.q1 if self.optimized else self.p.modulus)
+            self._vector(commitments[i], self.p.rows, self.q1)
         return ids
 
     def _sample_vector(self, sampler, count, rng):
@@ -218,9 +213,8 @@ class Scheme:
         # Sample the full secret once at the dealer: t = s0 + A*s1.
         secret = self._sample_vector(self._key_sampler, p.rows + p.cols, rng)
         t = r.vec_add(secret[:p.rows], r.matvec(A, secret[p.rows:]))
-        if self.optimized:
-            # Fig. 3 KeyGen line 5: publish t_hat = round(t, nu_pk) mod q_{nu_pk}.
-            t = tuple(round_poly(x, p.modulus, p.nu_pk) for x in t)
+        # Fig. 3 KeyGen line 5: publish t_hat = round(t, nu_pk) mod q_{nu_pk}.
+        t = tuple(round_poly(x, p.modulus, p.nu_pk) for x in t)
         pk = PublicKey(seed, A, t, self.parameter_id)
         # Bind each share to this particular public key as well as its profile.
         key_id = hashlib.sha256(self.encode_public_key(pk)).digest()
@@ -265,8 +259,8 @@ class Scheme:
         # response bound. Challenge-space size alone does not establish security.
         # reference: ML-DSA's SampleInBall procedure also uses this hash-stream-and shuffle approach for fixed weight signed challenges.
         self._message(message)
-        self._vector(commitment, self.p.rows, self.q2 if self.optimized else self.p.modulus)
-        packed = pack_values(_flatten(commitment), self.q2 if self.optimized else self.p.modulus)
+        self._vector(commitment, self.p.rows, self.q2)
+        packed = pack_values(_flatten(commitment), self.q2)
         # All sampling below uses this deterministic hash stream, so signers
         # and the verifier derive the same c from the same transcript inputs.
         stream = HashStream(frame(b"H_c", self.parameter_id, packed, message))
@@ -286,27 +280,22 @@ class Scheme:
         r, p = self.ring, self.p
         total = tuple(r.zero for _ in range(p.rows))
         for i in ids:
-            item = commitments[i]
-            if self.optimized:
-                # Lift the transmitted high parts back to the original scale.
-                item = tuple(r.scale(x, 1 << p.nu1) for x in item)
+            # Lift the transmitted high parts back to the original scale.
+            item = tuple(r.scale(x, 1 << p.nu1) for x in commitments[i])
             total = r.vec_add(total, item)
-        if self.optimized:
-            # vec_add has already reduced the sum modulo q. This reduction
-            # must happen before the second rounding, especially at wraparound.
-            return tuple(round_poly(x, p.modulus, p.nu2) for x in total)
-        return total
+        # vec_add has already reduced the sum modulo q. This reduction
+        # must happen before the second rounding, especially at wraparound.
+        return tuple(round_poly(x, p.modulus, p.nu2) for x in total)
 
-    def _request(self, pk, message, commitments):
+    def _request(self, message, commitments):
         ids = self._commitments(commitments)
         transcript = tuple(frame(b"signer", i.to_bytes(8, "big"),
                                  self.encode_commitment(commitments[i])) for i in ids)
-        parts = (message, frame(b"commitments", *transcript))
-        if not self.optimized:
-            parts = (self.encode_public_key(pk),) + parts
-        return frame(b"request", *parts)
+        return frame(b"request", message, frame(b"commitments", *transcript))
 
     def mask(self, pk, share, message, commitments):
+        # pk is not used (the request does not include the public key); it is
+        # kept so that callers and the C core keep the same interface.
         # For one common transcript, seed(i,j) contributes +v at i and -v at j.
         # Summing responses from the selected set therefore cancels all masks.
         self._message(message)
@@ -317,7 +306,7 @@ class Scheme:
         # req holds all |SS| commitments, so hashing it once, rather than once
         # per pairwise mask, keeps Sign2 linear in |SS| instead of quadratic.
         # The 64-byte digest is collision resistant far beyond 2*kappa bits.
-        request = hashlib.shake_256(self._request(pk, message, commitments)).digest(64)
+        request = hashlib.shake_256(self._request(message, commitments)).digest(64)
         outgoing, incoming = dict(share.outgoing), dict(share.incoming)
         r = self.ring
         total = tuple(r.zero for _ in range(self.response_polynomials))
@@ -331,9 +320,8 @@ class Scheme:
         return total
 
     def _y(self, pk, message, c, z):
-        # Input z contains only (z1, z2), even for the base variant.
-        # Return y = A*z1 + H_b(message)*z2 - c*t, where the optimized variant
-        # uses 2**nu_pk * t_hat in place of t (Fig. 3, Combine/Ver line 7/3).
+        # Input z = (z1, z2). Return y = A*z1 + H_b(message)*z2 - c*t, with
+        # 2**nu_pk * t_hat in place of t (Fig. 3, Combine/Ver line 7/3).
         r, p = self.ring, self.p
         value = r.matvec(pk.A, z[:p.cols])
         value = r.vec_add(value, tuple(r.mul(b, z[-1]) for b in self.hash_message(message)))
@@ -349,14 +337,12 @@ class Scheme:
             raise ProtocolError("one response per selected signer is required")
         total = tuple(self.ring.zero for _ in range(self.response_polynomials))
         # Honest masks cancel, and the weighted shares reconstruct the secret:
-        # total = sum(nonce_i) + c*(secret, 0), with z0 omitted if optimized.
+        # total = sum(nonce_i) + c*(secret, 0), with z0 omitted.
         for i in ids:
             self._vector(responses[i], self.response_polynomials)
             total = self.ring.vec_add(total, responses[i])
         commitment = self.aggregate_commitment(commitments)
         c = self.hash_challenge(commitment, message)
-        if not self.optimized:
-            return Signature(c, total)
         y = self._y(pk, message, c, total)
         high_y = tuple(round_poly(x, self.p.modulus, self.p.nu2) for x in y)
         # The hint supplies the difference needed to recover the exact rounded
@@ -391,23 +377,18 @@ class Scheme:
             self._challenge(sig.c)
             self._vector(sig.z, self.response_polynomials)
             p = self.p
-            if not self.optimized:
-                if sig.h is not None or self._norm2(sig.z, p.modulus) > self.bounds.response**2:
-                    return False
-                commitment, _ = self._reconstruct(pk, message, sig)
-            else:
-                self._vector(sig.h, p.rows, self.q2)
-                # Hints have a coefficientwise bound; the final nonce block
-                # has its own Euclidean bound because it uses a separate width.
-                if self._hint_norm(sig.h) > self.bounds.hint:
-                    return False
-                if self._norm2((sig.z[-1],), p.modulus) > self.bounds.nonce2**2:
-                    return False
-                # Check the recovered z0 together with z1; z2 was checked above.
-                commitment, z0 = self._reconstruct(pk, message, sig)
-                if self._norm2(z0 + sig.z[:-1], p.modulus) > self.bounds.response**2:
-                    return False
-            # Both branches must reconstruct the commitment hashed by signers.
+            self._vector(sig.h, p.rows, self.q2)
+            # Hints have a coefficientwise bound; the final nonce block
+            # has its own Euclidean bound because it uses a separate width.
+            if self._hint_norm(sig.h) > self.bounds.hint:
+                return False
+            if self._norm2((sig.z[-1],), p.modulus) > self.bounds.nonce2**2:
+                return False
+            # Check the recovered z0 together with z1; z2 was checked above.
+            commitment, z0 = self._reconstruct(pk, message, sig)
+            if self._norm2(z0 + sig.z[:-1], p.modulus) > self.bounds.response**2:
+                return False
+            # The reconstructed commitment must be the one signers hashed.
             return sig.c == self.hash_challenge(commitment, message)
         except (ValueError, TypeError, AttributeError, OverflowError):
             return False
@@ -416,13 +397,8 @@ class Scheme:
         return max(abs(centered(x, self.q2)) for poly in h for x in poly)
 
     def _reconstruct(self, pk, message, sig):
-        """The commitment that Ver hashes and, if optimized, the recovered z0."""
+        """The commitment that Ver hashes and the recovered z0."""
         r, p = self.ring, self.p
-        if not self.optimized:
-            # z0 + A*z1 + b*z2 - c*t recovers sum_i w_i because
-            # t = s0 + A*s1 cancels the challenge-times-secret terms.
-            y = self._y(pk, message, sig.c, sig.z[p.rows:])
-            return r.vec_add(sig.z[:p.rows], y), None
         y = self._y(pk, message, sig.c, sig.z)
         high_y = tuple(round_poly(x, p.modulus, p.nu2) for x in y)
         commitment = tuple(tuple((a + b) % self.q2 for a, b in zip(v, h))
@@ -433,15 +409,13 @@ class Scheme:
 
     def signature_norms(self, pk, message, signature):
         """The quantities Ver compares with the bounds, as exact integers:
-        the squared Euclidean norm of the response (with z0 recovered in the
-        optimized variant), of z2, and the hint's infinity norm. For measuring
+        the squared Euclidean norm of the response (with z0 recovered), of z2,
+        and the hint's infinity norm. For measuring
         correctness margins; it does not check that the signature is valid."""
         sig = self.decode_signature(signature) if isinstance(signature, bytes) else signature
         self._public_key(pk)
         self._challenge(sig.c)
         self._vector(sig.z, self.response_polynomials)
-        if not self.optimized:
-            return {"response": self._norm2(sig.z, self.p.modulus), "nonce2": None, "hint": None}
         self._vector(sig.h, self.p.rows, self.q2)
         _, z0 = self._reconstruct(pk, message, sig)
         return {"response": self._norm2(z0 + sig.z[:-1], self.p.modulus),
@@ -475,13 +449,11 @@ class Scheme:
                          self.parameter_id)
 
     def encode_commitment(self, commitment):
-        modulus = self.q1 if self.optimized else self.p.modulus
-        self._vector(commitment, self.p.rows, modulus)
-        return self._header(b"C") + pack_values(_flatten(commitment), modulus)
+        self._vector(commitment, self.p.rows, self.q1)
+        return self._header(b"C") + pack_values(_flatten(commitment), self.q1)
 
     def decode_commitment(self, data):
-        values = unpack_values(self._body(data, b"C"), self.p.rows * self.p.degree,
-                               self.q1 if self.optimized else self.p.modulus)
+        values = unpack_values(self._body(data, b"C"), self.p.rows * self.p.degree, self.q1)
         return _reshape(values, self.p.degree)
 
     def encode_response(self, response):
@@ -505,12 +477,9 @@ class Scheme:
         bound and is always fixed width.
         """
         p, bounds = self.p, self.bounds
-        if self.optimized:
-            spec = ((p.cols, p.modulus, bounds.response, True),
-                    (1, p.modulus, bounds.nonce2, True),
-                    (p.rows, self.q2, bounds.hint, False))
-        else:
-            spec = ((self.response_polynomials, p.modulus, bounds.response, True),)
+        spec = ((p.cols, p.modulus, bounds.response, True),
+                (1, p.modulus, bounds.nonce2, True),
+                (p.rows, self.q2, bounds.hint, False))
         blocks = []
         for polys, modulus, bound, euclidean in spec:
             count = polys * p.degree
@@ -528,8 +497,7 @@ class Scheme:
     def encoded_lengths(self):
         """Byte lengths of each wire object, including the 21-byte header."""
         p, header = self.p, len(self._header(b"S"))
-        commitment = (p.rows * p.degree * ((self.q1 if self.optimized else p.modulus) - 1)
-                      .bit_length() + 7) // 8
+        commitment = (p.rows * p.degree * (self.q1 - 1).bit_length() + 7) // 8
         return {
             "header": header,
             "public_key": header + p.seed_bytes
@@ -573,13 +541,8 @@ class Scheme:
     def encode_signature(self, sig):
         self._challenge(sig.c)
         self._vector(sig.z, self.response_polynomials)
-        if self.optimized:
-            self._vector(sig.h, self.p.rows, self.q2)
-            vectors = (sig.z[:-1], (sig.z[-1],), sig.h)
-        else:
-            if sig.h is not None:
-                raise ValueError("base signatures do not have hints")
-            vectors = (sig.z,)
+        self._vector(sig.h, self.p.rows, self.q2)
+        vectors = (sig.z[:-1], (sig.z[-1],), sig.h)
         writer = BitWriter()
         self._encode_challenge(writer, sig.c)
         for vector, (_, mod, limit, k, bits) in zip(vectors, self._signature_blocks()):
@@ -620,9 +583,7 @@ class Scheme:
             reader.skip_zeros_to(end)
             blocks.append(_reshape(tuple(values), self.p.degree))
         reader.finish()
-        if self.optimized:
-            return Signature(c, blocks[0] + blocks[1], blocks[2])
-        return Signature(c, blocks[0])
+        return Signature(c, blocks[0] + blocks[1], blocks[2])
 
 
 class Signer:
@@ -663,14 +624,13 @@ class Signer:
             if eid in self.executions:
                 raise ProtocolError("execution identifier already exists for this party")
             # Nonce layout: (r0, r1, r2), containing rows, cols, and 1
-            # polynomials. Only optimized r2 uses the separate nonce2 width.
+            # polynomials. r2 uses the separate nonce2 width.
             nonce = s._sample_vector(s._nonce_sampler, p.rows + p.cols, self.rng)
             nonce += s._sample_vector(s._nonce2_sampler, 1, self.rng)
             # w_i = r0_i + A*r1_i + H_b(message)*r2_i in the ring.
             commitment = r.vec_add(nonce[:p.rows], r.matvec(self.pk.A, nonce[p.rows:-1]))
             commitment = r.vec_add(commitment, tuple(r.mul(b, nonce[-1]) for b in s.hash_message(message)))
-            if s.optimized:
-                commitment = tuple(round_poly(x, p.modulus, p.nu1) for x in commitment)
+            commitment = tuple(round_poly(x, p.modulus, p.nu1) for x in commitment)
             self.executions[eid] = Execution(message, nonce, commitment)
             return commitment
 
@@ -695,11 +655,10 @@ class Signer:
                     raise ProtocolError("own commitment differs from stored round one")
                 c = s.hash_challenge(s.aggregate_commitment(commitments), state.message)
                 coefficient = lagrange_coefficients(ids, p.modulus)[self.share.party]
-                # Drop the first secret/nonce block in the optimized response.
+                # Drop the first secret/nonce block: the response omits z0.
                 # Append a zero secret block because r2 has no secret term.
-                secret = self.share.s[p.rows:] if s.optimized else self.share.s
-                secret = secret + (r.zero,)
-                nonce = state.nonce[p.rows:] if s.optimized else state.nonce
+                secret = self.share.s[p.rows:] + (r.zero,)
+                nonce = state.nonce[p.rows:]
                 shift = tuple(r.scale(r.mul(c, x), coefficient) for x in secret)
                 # z_i = nonce_i + c*lambda_i*(share_i, 0) + mask_i.
                 return r.vec_add(r.vec_add(nonce, shift),
