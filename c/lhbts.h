@@ -1,5 +1,4 @@
-/* C core of L-HBTSopt (the paper's L-HBTS, Fig. 3) and of L-HBTS (an earlier
- * variant without bit dropping), compatible byte for byte
+/* C core of L-HBTS (the paper's Fig. 3), compatible byte for byte
  * with the Python reference in ../lhbts: the same random-oracle
  * instantiations (H_A, H_b, H_c, H_msk), framing, packing, and rounding, so
  * every intermediate value can be checked against it (see check.c).
@@ -34,22 +33,21 @@ enum { LHBTS_OK = 0, LHBTS_EINVAL = -1, LHBTS_EREJECT = -2, LHBTS_ENOMEM = -3 };
 
 typedef struct {
     /* Inputs, as in lhbts/parameters.py; set before lhbts_params_init. */
-    int optimized;
     unsigned degree, rows, cols, parties, threshold, weight;
     unsigned nu1, nu2, nu_pk, seed_bytes;
     uint64_t q;
-    /* Integer variances of s, of (r_0, r_1), and of r_2 in L-HBTSopt
-     * (Parameters.*_variance); L-HBTS samples r_2 with var_nonce. */
+    /* Integer variances of s, of (r_0, r_1), and of r_2
+     * (Parameters.*_variance). */
     u128 var_secret, var_nonce, var_nonce2;
-    /* Parameters.bounds(optimized); nonce2 and hint are unused (0) for L-HBTS. */
+    /* Parameters.bounds(). */
     uint64_t bound_response, bound_nonce2, bound_hint;
     uint8_t parameter_id[16]; /* Scheme.parameter_id: domain separation for every hash */
 
     /* Derived by lhbts_params_init. */
-    uint64_t q_commit;   /* first-round messages: q_nu1 (optimized) or q */
-    uint64_t q_agg;      /* rounded aggregate and hint: q_nu2 (optimized) or q */
-    uint64_t q_pk;       /* published key vector: q_nu_pk (optimized) or q */
-    unsigned resp_polys; /* response polynomials: cols + 1 or rows + cols + 1 */
+    uint64_t q_commit;   /* first-round messages: q_nu1 */
+    uint64_t q_agg;      /* rounded aggregate and hint: q_nu2 */
+    uint64_t q_pk;       /* published key vector: q_nu_pk */
+    unsigned resp_polys; /* response polynomials: cols + 1 */
     lhbts_gauss gauss_secret;              /* sampler for the secret key s */
     lhbts_gauss gauss_nonce, gauss_nonce2; /* samplers for (r_0, r_1) and r_2 */
     /* (cols + 2) q < 2^64: a matrix-vector product accumulates each output
@@ -61,16 +59,16 @@ typedef struct {
 
 typedef struct {
     uint8_t seed[128];  /* matrix seed (Remark 4.1) */
-    uint64_t *t;        /* rows * n, mod q_pk: t_hat (optimized) or t */
+    uint64_t *t;        /* rows * n, mod q_pk: t_hat */
     uint64_t *A_hat;    /* rows * cols * n: A in the NTT domain */
-    uint64_t *key_hat;  /* rows * n: NTT of 2^nu_pk * t_hat (or of t) */
-    uint8_t *encoded;   /* Scheme.encode_public_key(pk), hashed in L-HBTS masks */
+    uint64_t *key_hat;  /* rows * n: NTT of 2^nu_pk * t_hat */
+    uint8_t *encoded;   /* Scheme.encode_public_key(pk) */
     size_t encoded_len;
 } lhbts_pk;
 
 typedef struct {
     unsigned party;     /* 1..N */
-    uint64_t *s_hat;    /* NTT of the block of s_i that Sign2 uses: s_1,i (optimized) or s_i */
+    uint64_t *s_hat;    /* NTT of the block of s_i that Sign2 uses: s_1,i */
     uint8_t *seed_out;  /* seed(i, j) at offset j * seed_bytes */
     uint8_t *seed_in;   /* seed(j, i) at offset j * seed_bytes */
     uint8_t *have_seed; /* have_seed[j]: both seeds for peer j were set */
@@ -115,7 +113,7 @@ typedef struct {
 } lhbts_dealer;
 
 /* Dealer key generation: s from the secret-key Gaussian, t = s_0 + A s_1
- * (rounded by nu_pk in L-HBTSopt), Shamir shares of s at 1..N with a random
+ * (rounded by nu_pk), Shamir shares of s at 1..N with a random
  * degree-(T-1) polynomial, and a fresh seed for every ordered pair. It draws
  * from rng exactly as Scheme.keygen does, so the same seed gives the same
  * key, shares, and seeds as the reference. Memory: about
@@ -146,12 +144,12 @@ int lhbts_mask(const lhbts_params *p, const lhbts_pk *pk, const lhbts_share *sha
 int lhbts_sign2(const lhbts_params *p, const lhbts_pk *pk, const lhbts_share *share,
                 const uint8_t *msg, size_t len, const uint64_t *nonce,
                 const uint64_t *own_commitment, const lhbts_transcript *tr, uint64_t *z);
-/* Combine: c (degree), z (resp_polys * n), h (rows * n mod q_agg; optimized only). */
+/* Combine: c (degree), z (resp_polys * n), h (rows * n mod q_agg). */
 int lhbts_combine(const lhbts_params *p, const lhbts_pk *pk, const uint8_t *msg, size_t len,
                   const lhbts_transcript *tr, const uint64_t *responses,
                   int8_t *c, uint64_t *z, uint64_t *h);
 /* Ver: 1 to accept, 0 to reject, negative if memory ran out (treat any value
- * other than 1 as rejection); h is ignored for L-HBTS. */
+ * other than 1 as rejection). */
 int lhbts_verify(const lhbts_params *p, const lhbts_pk *pk, const uint8_t *msg, size_t len,
                  const int8_t *c, const uint64_t *z, const uint64_t *h);
 

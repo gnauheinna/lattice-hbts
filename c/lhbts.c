@@ -208,17 +208,16 @@ int lhbts_params_init(lhbts_params *p) {
         if (nus[i] >= bit_length(p->q) || rounded_modulus(p->q, nus[i]) < 2) return LHBTS_EINVAL;
     /* The C core needs an NTT-friendly prime (q = 1 mod 2n), as in the paper. */
     if (ring_init(&p->ring, p->degree, p->q)) return LHBTS_EINVAL;
-    p->optimized = p->optimized ? 1 : 0;
-    p->q_commit = p->optimized ? rounded_modulus(p->q, p->nu1) : p->q;
-    p->q_agg = p->optimized ? rounded_modulus(p->q, p->nu2) : p->q;
-    p->q_pk = p->optimized ? rounded_modulus(p->q, p->nu_pk) : p->q;
-    p->resp_polys = p->optimized ? p->cols + 1 : p->rows + p->cols + 1;
+    p->q_commit = rounded_modulus(p->q, p->nu1);
+    p->q_agg = rounded_modulus(p->q, p->nu2);
+    p->q_pk = rounded_modulus(p->q, p->nu_pk);
+    p->resp_polys = p->cols + 1;
     p->fused = ((u128)(p->cols + 2) * p->q) >> 64 == 0;
     if (lhbts_gauss_init(&p->gauss_secret, p->var_secret) || lhbts_gauss_init(&p->gauss_nonce, p->var_nonce) ||
-        lhbts_gauss_init(&p->gauss_nonce2, p->optimized ? p->var_nonce2 : p->var_nonce))
+        lhbts_gauss_init(&p->gauss_nonce2, p->var_nonce2))
         return LHBTS_EINVAL;
     /* Theorem 4.2: hint recovery needs q_nu2 >= 2 beta_h + 3. */
-    if (p->optimized && (u128)p->q_agg < 2 * (u128)p->bound_hint + 3) return LHBTS_EINVAL;
+    if ((u128)p->q_agg < 2 * (u128)p->bound_hint + 3) return LHBTS_EINVAL;
     return LHBTS_OK;
 }
 
@@ -288,7 +287,7 @@ int lhbts_pk_init(const lhbts_params *p, lhbts_pk *pk, const uint8_t *seed, cons
     lhbts_expand_matrix(p, pk->A_hat, seed);
     for (size_t i = 0; i < (size_t)p->rows * p->cols; i++) ring_ntt(&p->ring, pk->A_hat + i * n);
     /* The verifier's key vector: 2^nu_pk * t_hat (Fig. 3); 2^nu_pk t_hat < q. */
-    for (size_t i = 0; i < tlen; i++) pk->key_hat[i] = p->optimized ? t[i] << p->nu_pk : t[i];
+    for (size_t i = 0; i < tlen; i++) pk->key_hat[i] = t[i] << p->nu_pk;
     for (size_t i = 0; i < p->rows; i++) ring_ntt(&p->ring, pk->key_hat + i * n);
     /* Scheme.encode_public_key: header || seed || pack(t, q_pk). */
     memcpy(pk->encoded, "LHB1P", 5);
@@ -308,9 +307,9 @@ void lhbts_pk_free(lhbts_pk *pk) {
 
 int lhbts_share_init(const lhbts_params *p, lhbts_share *share, unsigned party, const uint64_t *s) {
     const size_t n = p->degree, slen = (size_t)(p->rows + p->cols) * n;
-    /* Sign2 multiplies c with s_1,i (optimized) or the whole s_i (base). */
-    const size_t offset = p->optimized ? (size_t)p->rows * n : 0;
-    const size_t used = p->optimized ? p->cols : p->rows + p->cols;
+    /* Sign2 multiplies c with s_1,i. */
+    const size_t offset = (size_t)p->rows * n;
+    const size_t used = p->cols;
     memset(share, 0, sizeof *share);
     if (party < 1 || party > p->parties || !canonical(s, slen, p->q)) return LHBTS_EINVAL;
     share->party = party;
@@ -389,7 +388,7 @@ static void challenge_ntt(const lhbts_params *p, uint64_t *c_hat, const int8_t *
 
 int lhbts_sign1(const lhbts_params *p, const lhbts_pk *pk, lhbts_rng *rng, const uint8_t *msg,
                 size_t len, uint64_t *nonce, uint64_t *commitment) {
-    /* (r_0, r_1) with v_r, then r_2 with v_r' (v_r in L-HBTS). */
+    /* (r_0, r_1) with v_r, then r_2 with v_r'. */
     const size_t first = (size_t)(p->rows + p->cols) * p->degree;
     for (size_t i = 0; i < first; i++) nonce[i] = lhbts_gauss_sample_mod(&p->gauss_nonce, rng, p->q);
     for (size_t i = 0; i < p->degree; i++)
@@ -419,7 +418,7 @@ int lhbts_commit(const lhbts_params *p, const lhbts_pk *pk, const uint8_t *msg, 
         ring_invntt(&p->ring, acc);
         for (size_t k = 0; k < n; k++) {
             uint64_t w = mod_add(acc[k], nonce[i * n + k], p->q);
-            commitment[i * n + k] = p->optimized ? lhbts_round(w, p->q, p->nu1) : w;
+            commitment[i * n + k] = lhbts_round(w, p->q, p->nu1);
         }
     }
     rc = LHBTS_OK;
@@ -439,17 +438,16 @@ int lhbts_aggregate(const lhbts_params *p, uint64_t *out, const lhbts_transcript
         const uint64_t *w = tr->commitments + s * count;
         /* Lift rounded messages: 2^nu1 w < q for canonical w < q_nu1. */
         for (size_t i = 0; i < count; i++)
-            out[i] = mod_add(out[i], p->optimized ? w[i] << p->nu1 : w[i], p->q);
+            out[i] = mod_add(out[i], w[i] << p->nu1, p->q);
     }
-    if (p->optimized)
-        for (size_t i = 0; i < count; i++) out[i] = lhbts_round(out[i], p->q, p->nu2);
+    for (size_t i = 0; i < count; i++) out[i] = lhbts_round(out[i], p->q, p->nu2);
     return LHBTS_OK;
 }
 
-/* SHAKE256(Scheme._request(pk, message, commitments)), 64 bytes, streamed:
- * request = frame("request", [encoded pk,] message, frame("commitments",
+/* SHAKE256(Scheme._request(message, commitments)), 64 bytes, streamed:
+ * request = frame("request", message, frame("commitments",
  *           frame("signer", i as 8 bytes BE, encode_commitment(w_i)) ...)). */
-static void request_digest(const lhbts_params *p, const lhbts_pk *pk, const uint8_t *msg,
+static void request_digest(const lhbts_params *p, const uint8_t *msg,
                            size_t len, const lhbts_transcript *tr, uint8_t digest[64]) {
     const size_t count = (size_t)p->rows * p->degree;
     const uint64_t encoded = 21 + packed_len(count, p->q_commit);
@@ -458,7 +456,6 @@ static void request_digest(const lhbts_params *p, const lhbts_pk *pk, const uint
     shake256_ctx x;
     shake256_init(&x);
     frame_begin(&x, "request");
-    if (!p->optimized) frame_part(&x, pk->encoded, pk->encoded_len);
     frame_part(&x, msg, len);
     absorb_len(&x, commitments);
     frame_begin(&x, "commitments");
@@ -496,7 +493,8 @@ int lhbts_mask(const lhbts_params *p, const lhbts_pk *pk, const lhbts_share *sha
         free(stream);
         return LHBTS_ENOMEM;
     }
-    request_digest(p, pk, msg, len, tr, digest);
+    (void)pk; /* the request does not include the public key; kept for a stable interface */
+    request_digest(p, msg, len, tr, digest);
     memset(mask, 0, count * sizeof *mask);
     /* For each peer j: + H_msk(seed(i,j), req) - H_msk(seed(j,i), req). The two
      * streams are squeezed together, two Keccak states per permutation call. */
@@ -572,9 +570,9 @@ int lhbts_sign2(const lhbts_params *p, const lhbts_pk *pk, const lhbts_share *sh
     lhbts_hash_challenge(p, c, aggregate, msg, len);
     if ((rc = lhbts_mask(p, pk, share, msg, len, tr, z))) goto done;
     challenge_ntt(p, c_hat, c);
-    /* z_i = r_i + c lambda_i (s_i, 0) + msk_i, without the r_0/s_0 block if optimized. */
+    /* z_i = r_i + c lambda_i (s_i, 0) + msk_i, without the r_0/s_0 block. */
     const uint64_t lam = to_mont(&p->ring, lagrange(p, tr, share->party));
-    const uint64_t *r = nonce + (p->optimized ? count : 0);
+    const uint64_t *r = nonce + count;
     for (size_t ell = 0; ell < p->resp_polys; ell++) {
         uint64_t *out = z + ell * n;
         if (ell + 1 < p->resp_polys) {
@@ -595,7 +593,7 @@ done:
     return rc;
 }
 
-/* y = A z_1 + b z_2 - c * key, key = 2^nu_pk t_hat (optimized) or t. */
+/* y = A z_1 + b z_2 - c * key, key = 2^nu_pk t_hat. */
 static int compute_y(const lhbts_params *p, const lhbts_pk *pk, const uint8_t *msg, size_t len,
                      const int8_t *c, const uint64_t *z1, const uint64_t *z2, uint64_t *y) {
     const size_t n = p->degree, rows = p->rows, cols = p->cols;
@@ -653,12 +651,10 @@ int lhbts_combine(const lhbts_params *p, const lhbts_pk *pk, const uint8_t *msg,
         for (size_t i = 0; i < zlen; i++) z[i] = mod_add(z[i], responses[s * zlen + i], p->q);
     if ((rc = lhbts_aggregate(p, aggregate, tr))) goto done;
     lhbts_hash_challenge(p, c, aggregate, msg, len);
-    if (p->optimized) {
-        if ((rc = compute_y(p, pk, msg, len, c, z, z + (size_t)p->cols * p->degree, y))) goto done;
-        /* h = w_hat - round(y, nu2) mod q_nu2 */
-        for (size_t i = 0; i < count; i++)
-            h[i] = mod_sub(aggregate[i], lhbts_round(y[i], p->q, p->nu2), p->q_agg);
-    }
+    if ((rc = compute_y(p, pk, msg, len, c, z, z + (size_t)p->cols * p->degree, y))) goto done;
+    /* h = w_hat - round(y, nu2) mod q_nu2 */
+    for (size_t i = 0; i < count; i++)
+        h[i] = mod_sub(aggregate[i], lhbts_round(y[i], p->q, p->nu2), p->q_agg);
     rc = LHBTS_OK;
 done:
     free(aggregate);
@@ -695,29 +691,22 @@ int lhbts_verify(const lhbts_params *p, const lhbts_pk *pk, const uint8_t *msg, 
     int rc = LHBTS_ENOMEM;
     if (!y || !w) goto done;
     rc = 0;
-    if (!p->optimized) {
-        if (!norm2_within(&acc, z, (size_t)p->resp_polys * n, p->q, bound2)) goto done;
-        /* z_0 + A z_1 + b z_2 - c t = sum_i w_i */
-        if ((rc = compute_y(p, pk, msg, len, c, z + count, z + count + (size_t)p->cols * n, y))) goto done;
-        for (size_t i = 0; i < count; i++) w[i] = mod_add(z[i], y[i], p->q);
-    } else {
-        const uint64_t *z2 = z + (size_t)p->cols * n;
-        u128 acc2 = 0;
-        if (!canonical(h, count, p->q_agg)) goto done;
-        for (size_t i = 0; i < count; i++) {
-            uint64_t m = 2 * (u128)h[i] > p->q_agg ? p->q_agg - h[i] : h[i];
-            if (m > p->bound_hint) goto done;
-        }
-        if (!norm2_within(&acc2, z2, n, p->q, (u128)p->bound_nonce2 * p->bound_nonce2)) goto done;
-        if ((rc = compute_y(p, pk, msg, len, c, z, z2, y))) goto done;
-        /* w_hat = round(y, nu2) + h; z_0 = 2^nu2 w_hat - y, checked with z_1. */
-        for (size_t i = 0; i < count; i++) {
-            w[i] = mod_add(lhbts_round(y[i], p->q, p->nu2), h[i], p->q_agg);
-            y[i] = mod_sub(w[i] << p->nu2, y[i], p->q);
-        }
-        if (!norm2_within(&acc, y, count, p->q, bound2)) goto done;
-        if (!norm2_within(&acc, z, (size_t)p->cols * n, p->q, bound2)) goto done;
+    const uint64_t *z2 = z + (size_t)p->cols * n;
+    u128 acc2 = 0;
+    if (!canonical(h, count, p->q_agg)) goto done;
+    for (size_t i = 0; i < count; i++) {
+        uint64_t m = 2 * (u128)h[i] > p->q_agg ? p->q_agg - h[i] : h[i];
+        if (m > p->bound_hint) goto done;
     }
+    if (!norm2_within(&acc2, z2, n, p->q, (u128)p->bound_nonce2 * p->bound_nonce2)) goto done;
+    if ((rc = compute_y(p, pk, msg, len, c, z, z2, y))) goto done;
+    /* w_hat = round(y, nu2) + h; z_0 = 2^nu2 w_hat - y, checked with z_1. */
+    for (size_t i = 0; i < count; i++) {
+        w[i] = mod_add(lhbts_round(y[i], p->q, p->nu2), h[i], p->q_agg);
+        y[i] = mod_sub(w[i] << p->nu2, y[i], p->q);
+    }
+    if (!norm2_within(&acc, y, count, p->q, bound2)) goto done;
+    if (!norm2_within(&acc, z, (size_t)p->cols * n, p->q, bound2)) goto done;
     lhbts_hash_challenge(p, expect, w, msg, len);
     rc = memcmp(c, expect, n) == 0;
 done:
@@ -754,7 +743,7 @@ int lhbts_keygen(const lhbts_params *p, lhbts_rng *rng, lhbts_dealer *dealer) {
     lhbts_rng_bytes(rng, dealer->seed, sb);
     for (size_t i = 0; i < slen; i++) coeffs[i] = lhbts_gauss_sample_mod(&p->gauss_secret, rng, p->q);
 
-    /* t = s_0 + A s_1, rounded by nu_pk in L-HBTSopt. */
+    /* t = s_0 + A s_1, rounded by nu_pk. */
     lhbts_expand_matrix(p, A_hat, dealer->seed);
     for (size_t i = 0; i < rows * cols; i++) ring_ntt(&p->ring, A_hat + i * n);
     memcpy(s1_hat, coeffs + rows * n, cols * n * sizeof *s1_hat);
@@ -767,7 +756,7 @@ int lhbts_keygen(const lhbts_params *p, lhbts_rng *rng, lhbts_dealer *dealer) {
         ring_invntt(&p->ring, acc);
         for (size_t k = 0; k < n; k++) {
             const uint64_t v = mod_add(acc[k], coeffs[i * n + k], p->q);
-            dealer->t[i * n + k] = p->optimized ? lhbts_round(v, p->q, p->nu_pk) : v;
+            dealer->t[i * n + k] = lhbts_round(v, p->q, p->nu_pk);
         }
     }
 

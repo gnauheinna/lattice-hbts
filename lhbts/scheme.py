@@ -294,6 +294,8 @@ class Scheme:
         return frame(b"request", message, frame(b"commitments", *transcript))
 
     def mask(self, pk, share, message, commitments):
+        # pk is not used (the request does not include the public key); it is
+        # kept so that callers and the C core keep the same interface.
         # For one common transcript, seed(i,j) contributes +v at i and -v at j.
         # Summing responses from the selected set therefore cancels all masks.
         self._message(message)

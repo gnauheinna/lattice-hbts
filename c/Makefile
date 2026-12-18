@@ -1,4 +1,4 @@
-# C core of L-HBTS / L-HBTSopt. Needs a C11 compiler with unsigned __int128
+# C core of L-HBTS. Needs a C11 compiler with unsigned __int128
 # (GCC or Clang) and, for the tests, python3 to generate the vectors.
 #
 #   make test           generate vectors from ../lhbts and check the C core
@@ -7,10 +7,10 @@
 #                       runtime can hang at startup on recent releases)
 #   make bench          time the core operations at the paper's N = 1024 rows, then
 #                       complete full-threshold sessions (T = N) for the
-#                       prior-work rows without reduction losses (Table 6, and
-#                       L-HBTS) at N = 4 ... 1024
+#                       prior-work rows without reduction losses (Table 6)
+#                       at N = 4 ... 1024
 #   make bench-losses   the same for the Table 7 rows, with reduction losses
-#                       (L-HBTSopt, both query-count settings, N = 4 ... 1024)
+#                       (both query-count settings, N = 4 ... 1024)
 #   make test-all       test and test-sanitize with both Keccak backends
 #
 # KECCAK selects the Keccak-p[1600] permutation: portable (default, plain C)
@@ -25,7 +25,7 @@ KECCAK  ?= portable
 OUT     := build/$(KECCAK)
 VECTORS := build/vectors
 PARAMS  := build/params
-SESSIONS := $(foreach v,base opt,$(foreach n,4 16 64 256 1024,$(PARAMS)/paper-prior-work-$(v)-N$(n).params))
+SESSIONS := $(foreach n,4 16 64 256 1024,$(PARAMS)/paper-prior-work-opt-N$(n).params)
 LOSSES  := $(foreach s,prior-work running-time,$(foreach n,4 16 64 256 1024,$(PARAMS)/paper-losses-$(s)-opt-N$(n).params))
 CORE    := fips202.c ring.c rng.c gauss.c lhbts.c
 HEADERS := fips202.h ring.h rng.h gauss.h lhbts.h kat.h
@@ -91,7 +91,7 @@ test-all:
 	$(MAKE) test test-sanitize KECCAK=armv8-sha3
 
 bench: $(OUT)/bench $(STAMP)
-	$(OUT)/bench $(VECTORS)/paper-prior-work-opt-N1024.kat $(VECTORS)/paper-running-time-base-N1024.kat \
+	$(OUT)/bench $(VECTORS)/paper-prior-work-opt-N1024.kat $(VECTORS)/paper-running-time-opt-N1024.kat \
 		$(SESSIONS)
 
 bench-losses: $(OUT)/bench $(STAMP)
