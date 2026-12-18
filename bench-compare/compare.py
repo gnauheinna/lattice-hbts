@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark L-HBTS / L-HBTSopt (this repository's C core), Threshold Raccoon
+"""Benchmark L-HBTS (this repository's C core), Threshold Raccoon
 (ec24-thrc) and Ringtail back to back on this machine, with one set of
 conventions, dropping every run whose signature did not verify.
 
@@ -10,8 +10,7 @@ conventions, dropping every run whose signature did not verify.
 L-HBTS rows (--lhbts-rows): opt is the paper's L-HBTS at Q_H = 2^60 without
 reduction losses (Table 6), and opt-losses with them (Table 7); the paper
 reports these two. opt-tA and opt-losses-tA are the same in the Q_H <= t_A
-setting, and base is the earlier variant without bit dropping, at Q_H = 2^60. The default is
-base, opt, opt-losses and opt-losses-tA.
+setting. The default is opt, opt-losses and opt-losses-tA.
 
 Conventions (README.md):
   * full threshold, T = N, and all N parties sign;
@@ -67,16 +66,14 @@ PARTIES = (4, 16, 64, 256, 1024)
 RUNS = {4: 5, 16: 5, 64: 5, 256: 2, 1024: 1}  # timed runs per N, as c/bench.c
 WARMUP_MAX_N = 64
 IMPLEMENTATIONS = ("lhbts-armv8-sha3", "lhbts-portable", "traccoon", "ringtail")
-# L-HBTS parameter rows: key -> (c/build/params file, label). The paper's
-# construction is L-HBTSopt (bit dropping); base is the one without it.
+# L-HBTS parameter rows: key -> (c/build/params file, label).
 LHBTS_ROWS = {
-    "opt": ("paper-prior-work-opt-N%d", "L-HBTSopt"),
-    "opt-losses": ("paper-losses-prior-work-opt-N%d", "L-HBTSopt, losses"),
-    "opt-tA": ("paper-running-time-opt-N%d", "L-HBTSopt, Q_H ≤ t_A"),
-    "opt-losses-tA": ("paper-losses-running-time-opt-N%d", "L-HBTSopt, losses, Q_H ≤ t_A"),
-    "base": ("paper-prior-work-base-N%d", "L-HBTS"),
+    "opt": ("paper-prior-work-opt-N%d", "L-HBTS"),
+    "opt-losses": ("paper-losses-prior-work-opt-N%d", "L-HBTS, losses"),
+    "opt-tA": ("paper-running-time-opt-N%d", "L-HBTS, Q_H ≤ t_A"),
+    "opt-losses-tA": ("paper-losses-running-time-opt-N%d", "L-HBTS, losses, Q_H ≤ t_A"),
 }
-DEFAULT_LHBTS_ROWS = ("base", "opt", "opt-losses", "opt-losses-tA")
+DEFAULT_LHBTS_ROWS = ("opt", "opt-losses", "opt-losses-tA")
 
 
 def log(text):
