@@ -1,7 +1,6 @@
 """Recheck saved paper results and export their tables without rerunning Sage.
 
-python3 parameters/toolkit/audit_paper.py --run RUN_DIR --out NEW_DIR
-Copy NEW_DIR/tables.tex to figures/concrete-parameter-tables.tex after review.
+python3 parameters/audit_paper.py --run RUN_DIR --out NEW_DIR
 """
 import argparse
 import hashlib

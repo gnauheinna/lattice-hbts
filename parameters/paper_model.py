@@ -1,8 +1,8 @@
-"""Parameter model for L-HBTS (lhbts_opt in the code) as written in the paper (main.tex).
+"""Parameter model for L-HBTS (lhbts_opt in the code) as written in the paper.
 
-The formulas follow figures/parameter-table.tex, the correctness theorem,
-the two unforgeability theorems and
-lem:selftarget-msis-hardness. Widths use the paper's convention
+The formulas follow the paper's Table 2, the correctness theorem (Theorem 4.2),
+the unforgeability theorem (Theorem 4.3) and the self-target MSIS lemma
+(Lemma 2.14). Widths use the paper's convention
 rho_s(x) = exp(-pi ||x||^2 / s^2); the estimator receives the standard
 deviation s / sqrt(2 pi).
 
@@ -341,7 +341,7 @@ def correctness_ok(row, dimension):
 
 
 def log2_collision(row, n, q, nu_1, sigma_r):
-    """log2 of C(Q_1, 2) xi^(dn) with xi^(nu) <= 3 2^(nu-1) (1/sigma_r + 1/q) (lem:gaussian-mod-q)."""
+    """log2 of C(Q_1, 2) xi^(dn) with xi^(nu) <= 3 2^(nu-1) (1/sigma_r + 1/q) (Lemma 2.10)."""
     xi = 1 / sigma_r + 1 / q
     if nu_1 >= 1:
         xi *= 3 * 2 ** (nu_1 - 1)

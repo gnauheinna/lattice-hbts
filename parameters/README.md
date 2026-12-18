@@ -1,6 +1,6 @@
 # Parameter search for L-HBTS
 
-This directory computes the L-HBTS parameters in Tables 6 and 7 of the paper. Attack costs come from the [lattice estimator](https://github.com/malb/lattice-estimator). In the code the scheme is called `lhbts_opt`. Notation follows the paper; `docs/bounds.md` maps its symbols to the names in the code.
+This directory computes the L-HBTS parameters in Tables 6 and 7 of the paper. Attack costs come from the [lattice estimator](https://github.com/malb/lattice-estimator). In the code the scheme is called `lhbts_opt`. Notation follows the paper.
 
 ## Prerequisites
 
@@ -54,16 +54,11 @@ python3 -B -m unittest discover -s parameters/tests -p test_paper_model.py
 | `paper_search.py` | Screening, confirmation and public-key rounding. |
 | `paper_report.py` | Reports and LaTeX tables. |
 | `audit_paper.py` | Rechecks a completed run and exports it without Sage. |
-| `bounds.py` | Bound formulas: shift bound, widths, Rényi loss, response bounds, fork-model targets and rate terms, collision bound, comparison formulas. |
-| `parameters.py` | Configuration validation, rounding and hint bounds, codec sizes, and the parameter record. |
-| `verify.py` | The estimator adapter (`estimate_attacks`) and the checks (`verify_parameters`, which never starts attacks). |
-| `search.py` | Search over explicitly listed values. |
-| `reporting.py` | JSON input and output, key renaming, directory hashes, run directories and reports. |
-| `run.py` | Command-line entry point; starts one Sage worker per attack estimate. |
+| `verify.py` | Runs the lattice estimator's attacks, each with a time limit. |
+| `reporting.py` | JSON input and output, file hashes, and run directories. |
+| `run.py` | Command-line entry point; starts one Sage worker per table row. |
 | `configs/` | `paper_settings*.json`, the settings for κ = 128, 192 and 256; `paper_baseline.json`, the fixed tuples for `--baseline`. |
-| `docs/bounds.md` | Symbol table, formula sources, and check coverage. |
 | `tests/test_paper_model.py` | Arithmetic tests for the paper model. |
-| `tests/test_parameters.py` | Configuration validation, verification and search tests. |
 
 ## Notes
 
