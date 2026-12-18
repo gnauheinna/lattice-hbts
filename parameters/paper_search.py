@@ -10,9 +10,9 @@ import heapq
 import itertools
 import math
 
-from bounds import chal_set_size
-from paper_model import (CONTRIBUTION_WEIGHT, Row, bound_terms, derive, fast_rice, log2_total, min_gamma_c,
-                         msis_radius_limit, mlwe_meets, ntt_prime_below, q_nu, required_bits, screen_candidate, widths)
+from paper_model import (CONTRIBUTION_WEIGHT, Row, bound_terms, chal_set_size, derive, fast_rice, log2_total,
+                         min_gamma_c, msis_radius_limit, mlwe_meets, ntt_prime_below, q_nu, required_bits,
+                         screen_candidate, widths)
 
 SQRT_2PI = math.sqrt(2 * math.pi)
 

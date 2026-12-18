@@ -27,10 +27,7 @@ paper_search.compress_pk chooses nu_pk after a candidate is confirmed.
 import math
 import random
 from dataclasses import dataclass
-from decimal import Decimal as Dec, localcontext
-
-from bounds import PI, ceil, chal_set_size
-from parameters import rice_or_fixed
+from decimal import Decimal as Dec, ROUND_CEILING, localcontext
 
 SCHEMES = ('lhbts_opt',)
 LOSS_MODELS = ('no_loss', 'with_loss')
@@ -44,6 +41,38 @@ CONTRIBUTION_WEIGHT = 0.1
 # Deterministic Miller-Rabin with these bases is exact below 3.3e24.
 MR_BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
 MR_DETERMINISTIC_LIMIT = 3317044064679887385961981
+# pi to 118 digits, more than any Decimal context here uses.
+PI = Dec('3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823')
+
+
+def ceil(x):
+    """Smallest integer at least x; exact for Decimal input."""
+    return int(Dec(x).to_integral_value(rounding=ROUND_CEILING))
+
+
+def chal_set_size(d, gamma_c):
+    """|ChalSet| for ChalSet = {c in R : ||c||_inf = 1, ||c||_1 = gamma_c}."""
+    return 2 ** gamma_c * math.comb(d, gamma_c)
+
+
+def rice_or_fixed(count, l1_bound, fixed_width):
+    """Size of the cheaper code for `count` signed integers of l1 norm at most l1_bound.
+
+    Rice coding with parameter p, after the signed-to-unsigned map, costs at most
+    count * (p + 1) + floor(2 * l1_bound / 2^p) bits. A fixed-width code costs
+    count * fixed_width bits. These are size bounds, not a wire-format encoder.
+    """
+    rice_bits, order = min((count * (p + 1) + (2 * l1_bound) // 2 ** p, p) for p in range(160))
+    fixed_bits = count * fixed_width
+    return dict(
+        order=order,
+        l1_bound=l1_bound,
+        rice_bits=rice_bits,
+        fixed_bits=fixed_bits,
+        mode='rice' if rice_bits < fixed_bits else 'fixed',
+        bytes=(min(rice_bits, fixed_bits) + 7) // 8,
+    )
+
 
 def log2_comb(n, k):
     return (math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)) / math.log(2)

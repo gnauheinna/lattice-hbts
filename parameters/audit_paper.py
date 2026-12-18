@@ -34,7 +34,7 @@ def audit_record(fields, saved):
 def export(run, out, baseline):
     rows = read_json(run / 'paper-rows.json')
     summary = read_json(run / 'summary.json')
-    if not summary['passed'] or not summary['archive_unchanged']:
+    if not summary['passed'] or not summary['estimator_unchanged']:
         raise ValueError('The search did not finish successfully with unchanged estimator sources')
     previous = read_json(baseline)['previous']
     start_hashes = read_json(run / 'source-hashes.json')
