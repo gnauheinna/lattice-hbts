@@ -1,0 +1,6 @@
+{
+  "parameter_configs": [
+    "full_loss_msis.json",
+    "no_loss.json"
+  ]
+}

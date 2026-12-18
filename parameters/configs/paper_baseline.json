@@ -1,0 +1,1808 @@
+{
+  "description": "The 40 manuscript tuples before the correctness-bound update. q is the largest NTT prime below its displayed power of two; secret_sd is in {1,2,4}. Previous bounds reproduce every original displayed signature size. These records contain no attack evidence.",
+  "previous_model_sha256": "e7df55c6ef0f87b729bea83d1ff033f0d55e102c513b0431899796d2cec0e571",
+  "candidates": {
+    "lhbts/no_loss/literature/N=4": {
+      "n": 9,
+      "m": 10,
+      "q": 1125899906826241,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/literature/N=16": {
+      "n": 9,
+      "m": 10,
+      "q": 2251799813684737,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/literature/N=64": {
+      "n": 9,
+      "m": 10,
+      "q": 9007199254740481,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/literature/N=256": {
+      "n": 10,
+      "m": 10,
+      "q": 9007199254740481,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/literature/N=1024": {
+      "n": 10,
+      "m": 10,
+      "q": 18014398509471233,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts_opt/no_loss/literature/N=4": {
+      "n": 10,
+      "m": 9,
+      "q": 4503599627366401,
+      "gamma_c": 23,
+      "sigma_sk": 10.026513098524001,
+      "secret_sd": 4,
+      "alpha": 2,
+      "nu_1": 41,
+      "nu_2": 45,
+      "nu_pk": 36
+    },
+    "lhbts_opt/no_loss/literature/N=16": {
+      "n": 9,
+      "m": 10,
+      "q": 9007199254740481,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 38,
+      "nu_2": 44,
+      "nu_pk": 37
+    },
+    "lhbts_opt/no_loss/literature/N=64": {
+      "n": 9,
+      "m": 10,
+      "q": 18014398509471233,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 36,
+      "nu_2": 44,
+      "nu_pk": 38
+    },
+    "lhbts_opt/no_loss/literature/N=256": {
+      "n": 10,
+      "m": 10,
+      "q": 18014398509471233,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 36,
+      "nu_2": 47,
+      "nu_pk": 41
+    },
+    "lhbts_opt/no_loss/literature/N=1024": {
+      "n": 10,
+      "m": 10,
+      "q": 18014398509471233,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 34,
+      "nu_2": 46,
+      "nu_pk": 37
+    },
+    "lhbts/no_loss/runtime/N=4": {
+      "n": 9,
+      "m": 10,
+      "q": 2251799813684737,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/runtime/N=16": {
+      "n": 9,
+      "m": 10,
+      "q": 4503599627366401,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/runtime/N=64": {
+      "n": 9,
+      "m": 10,
+      "q": 72057594037913089,
+      "gamma_c": 23,
+      "sigma_sk": 5.0132565492620005,
+      "secret_sd": 2,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/runtime/N=256": {
+      "n": 9,
+      "m": 11,
+      "q": 72057594037913089,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/no_loss/runtime/N=1024": {
+      "n": 9,
+      "m": 11,
+      "q": 288230376151697921,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts_opt/no_loss/runtime/N=4": {
+      "n": 9,
+      "m": 10,
+      "q": 4503599627366401,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 38,
+      "nu_2": 44,
+      "nu_pk": 34
+    },
+    "lhbts_opt/no_loss/runtime/N=16": {
+      "n": 10,
+      "m": 10,
+      "q": 9007199254740481,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 39,
+      "nu_2": 47,
+      "nu_pk": 36
+    },
+    "lhbts_opt/no_loss/runtime/N=64": {
+      "n": 10,
+      "m": 10,
+      "q": 9007199254740481,
+      "gamma_c": 23,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 37,
+      "nu_2": 46,
+      "nu_pk": 39
+    },
+    "lhbts_opt/no_loss/runtime/N=256": {
+      "n": 10,
+      "m": 10,
+      "q": 36028797018963457,
+      "gamma_c": 23,
+      "sigma_sk": 5.0132565492620005,
+      "secret_sd": 2,
+      "alpha": 2,
+      "nu_1": 37,
+      "nu_2": 48,
+      "nu_pk": 40
+    },
+    "lhbts_opt/no_loss/runtime/N=1024": {
+      "n": 11,
+      "m": 10,
+      "q": 144115188075849217,
+      "gamma_c": 23,
+      "sigma_sk": 10.026513098524001,
+      "secret_sd": 4,
+      "alpha": 2,
+      "nu_1": 37,
+      "nu_2": 50,
+      "nu_pk": 42
+    },
+    "lhbts/with_loss/literature/N=4": {
+      "n": 20,
+      "m": 15,
+      "q": 144115188075849217,
+      "gamma_c": 41,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 16,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/literature/N=16": {
+      "n": 19,
+      "m": 16,
+      "q": 4611686018427379201,
+      "gamma_c": 41,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 16,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/literature/N=64": {
+      "n": 20,
+      "m": 16,
+      "q": 2305843009213687297,
+      "gamma_c": 41,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 16,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/literature/N=256": {
+      "n": 18,
+      "m": 18,
+      "q": 1180591620717411297793,
+      "gamma_c": 41,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 16,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/literature/N=1024": {
+      "n": 20,
+      "m": 17,
+      "q": 73786976294838190081,
+      "gamma_c": 41,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 16,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts_opt/with_loss/literature/N=4": {
+      "n": 23,
+      "m": 14,
+      "q": 144115188075849217,
+      "gamma_c": 41,
+      "sigma_sk": 5.0132565492620005,
+      "secret_sd": 2,
+      "alpha": 16,
+      "nu_1": 44,
+      "nu_2": 49,
+      "nu_pk": 40
+    },
+    "lhbts_opt/with_loss/literature/N=16": {
+      "n": 23,
+      "m": 14,
+      "q": 144115188075849217,
+      "gamma_c": 41,
+      "sigma_sk": 5.0132565492620005,
+      "secret_sd": 2,
+      "alpha": 16,
+      "nu_1": 42,
+      "nu_2": 49,
+      "nu_pk": 38
+    },
+    "lhbts_opt/with_loss/literature/N=64": {
+      "n": 24,
+      "m": 14,
+      "q": 576460752303421441,
+      "gamma_c": 41,
+      "sigma_sk": 10.026513098524001,
+      "secret_sd": 4,
+      "alpha": 16,
+      "nu_1": 43,
+      "nu_2": 51,
+      "nu_pk": 39
+    },
+    "lhbts_opt/with_loss/literature/N=256": {
+      "n": 24,
+      "m": 15,
+      "q": 288230376151697921,
+      "gamma_c": 41,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 16,
+      "nu_1": 40,
+      "nu_2": 50,
+      "nu_pk": 38
+    },
+    "lhbts_opt/with_loss/literature/N=1024": {
+      "n": 24,
+      "m": 15,
+      "q": 2305843009213687297,
+      "gamma_c": 41,
+      "sigma_sk": 5.0132565492620005,
+      "secret_sd": 2,
+      "alpha": 16,
+      "nu_1": 40,
+      "nu_2": 52,
+      "nu_pk": 43
+    },
+    "lhbts/with_loss/runtime/N=4": {
+      "n": 22,
+      "m": 20,
+      "q": 9223372036854758401,
+      "gamma_c": 62,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 4,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/runtime/N=16": {
+      "n": 23,
+      "m": 20,
+      "q": 4611686018427379201,
+      "gamma_c": 63,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/runtime/N=64": {
+      "n": 24,
+      "m": 20,
+      "q": 4611686018427379201,
+      "gamma_c": 63,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/runtime/N=256": {
+      "n": 25,
+      "m": 20,
+      "q": 4611686018427379201,
+      "gamma_c": 63,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts/with_loss/runtime/N=1024": {
+      "n": 23,
+      "m": 22,
+      "q": 590295810358705637377,
+      "gamma_c": 63,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 0,
+      "nu_2": 0,
+      "nu_pk": 0
+    },
+    "lhbts_opt/with_loss/runtime/N=4": {
+      "n": 28,
+      "m": 17,
+      "q": 36028797018963457,
+      "gamma_c": 63,
+      "sigma_sk": 5.0132565492620005,
+      "secret_sd": 2,
+      "alpha": 2,
+      "nu_1": 41,
+      "nu_2": 47,
+      "nu_pk": 35
+    },
+    "lhbts_opt/with_loss/runtime/N=16": {
+      "n": 29,
+      "m": 17,
+      "q": 144115188075849217,
+      "gamma_c": 63,
+      "sigma_sk": 10.026513098524001,
+      "secret_sd": 4,
+      "alpha": 2,
+      "nu_1": 41,
+      "nu_2": 49,
+      "nu_pk": 35
+    },
+    "lhbts_opt/with_loss/runtime/N=64": {
+      "n": 29,
+      "m": 18,
+      "q": 72057594037913089,
+      "gamma_c": 63,
+      "sigma_sk": 2.5066282746310002,
+      "secret_sd": 1,
+      "alpha": 2,
+      "nu_1": 38,
+      "nu_2": 48,
+      "nu_pk": 31
+    },
+    "lhbts_opt/with_loss/runtime/N=256": {
+      "n": 31,
+      "m": 18,
+      "q": 2305843009213687297,
+      "gamma_c": 62,
+      "sigma_sk": 10.026513098524001,
+      "secret_sd": 4,
+      "alpha": 4,
+      "nu_1": 43,
+      "nu_2": 53,
+      "nu_pk": 41
+    },
+    "lhbts_opt/with_loss/runtime/N=1024": {
+      "n": 31,
+      "m": 18,
+      "q": 2305843009213687297,
+      "gamma_c": 62,
+      "sigma_sk": 10.026513098524001,
+      "secret_sd": 4,
+      "alpha": 4,
+      "nu_1": 40,
+      "nu_2": 53,
+      "nu_pk": 40
+    }
+  },
+  "previous": {
+    "lhbts/no_loss/literature/N=4": {
+      "beta_z": "542240471836360.215910954697806307111756289219022122535551189",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "542240471836360.215910954697827515414340295751931274271853576",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 14432,
+        "signature_bytes": 29280,
+        "round1_bytes": 14400,
+        "round2_bytes": 32000,
+        "communication_bytes": 46400,
+        "codecs": {
+          "z": {
+            "order": 43,
+            "l1_bound": 38799569765685174,
+            "rice_bits": 234102,
+            "fixed_bits": 256000,
+            "mode": "rice",
+            "bytes": 29263
+          }
+        },
+        "selection_cost": 33920.0
+      }
+    },
+    "lhbts/no_loss/literature/N=16": {
+      "beta_z": "1084480943668699.61254547452024499306319266449031282131967563",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "1084480943668699.61254547452025559721448470707269652811399027",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 14720,
+        "signature_bytes": 29920,
+        "round1_bytes": 14688,
+        "round2_bytes": 32640,
+        "communication_bytes": 47328,
+        "codecs": {
+          "z": {
+            "order": 44,
+            "l1_bound": 77599139531082641,
+            "rice_bits": 239222,
+            "fixed_bits": 261120,
+            "mode": "rice",
+            "bytes": 29903
+          }
+        },
+        "selection_cost": 34652.8
+      }
+    },
+    "lhbts/no_loss/literature/N=64": {
+      "beta_z": "2168961887333378.40581451416512236496606541503289421888792453",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "2168961887333378.40581451416512766704171144615306835507128556",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 15296,
+        "signature_bytes": 30560,
+        "round1_bytes": 15264,
+        "round2_bytes": 33920,
+        "communication_bytes": 49184,
+        "codecs": {
+          "z": {
+            "order": 45,
+            "l1_bound": 155198279061877574,
+            "rice_bits": 244342,
+            "fixed_bits": 266240,
+            "mode": "rice",
+            "bytes": 30543
+          }
+        },
+        "selection_cost": 35478.4
+      }
+    },
+    "lhbts/no_loss/literature/N=256": {
+      "beta_z": "4494691065102438.47973396405164291388186843619984150429111743",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "4494691065102438.47973396405164547245593580380958005083060815",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 16992,
+        "signature_bytes": 32772,
+        "round1_bytes": 16960,
+        "round2_bytes": 35616,
+        "communication_bytes": 52576,
+        "codecs": {
+          "z": {
+            "order": 46,
+            "l1_bound": 329556192500377788,
+            "rice_bits": 262038,
+            "fixed_bits": 284928,
+            "mode": "rice",
+            "bytes": 32755
+          }
+        },
+        "selection_cost": 38029.6
+      }
+    },
+    "lhbts/no_loss/literature/N=1024": {
+      "beta_z": "8989382130200751.68593265922819235083693385742542064464770771",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "8989382130200751.68593265922819363012396754181736129475195489",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 17312,
+        "signature_bytes": 33444,
+        "round1_bytes": 17280,
+        "round2_bytes": 36288,
+        "communication_bytes": 53568,
+        "codecs": {
+          "z": {
+            "order": 47,
+            "l1_bound": 659112385000453106,
+            "rice_bits": 267414,
+            "fixed_bits": 290304,
+            "mode": "rice",
+            "bytes": 33427
+          }
+        },
+        "selection_cost": 38800.8
+      }
+    },
+    "lhbts_opt/no_loss/literature/N=4": {
+      "beta_z": "4419267726963830.89944089530724843639501341132440724070825161",
+      "beta_z_prime": "584142356410.887905378019209928932587590992193544716590611174",
+      "beta_h": 62,
+      "beta_msis": "4499237869207740.17872140865245596742683000796532879847678550",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 5152,
+        "signature_bytes": 17676,
+        "round1_bytes": 3520,
+        "round2_bytes": 16640,
+        "communication_bytes": 20160,
+        "codecs": {
+          "z_1": {
+            "order": 47,
+            "l1_bound": 212124850894263884,
+            "rice_bits": 113606,
+            "fixed_bits": 122112,
+            "mode": "rice",
+            "bytes": 14201
+          },
+          "z_2": {
+            "order": 36,
+            "l1_bound": 9346277702575,
+            "rice_bits": 9744,
+            "fixed_bits": 10496,
+            "mode": "rice",
+            "bytes": 1218
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 158720,
+            "rice_bits": 22880,
+            "fixed_bits": 17920,
+            "mode": "fixed",
+            "bytes": 2240
+          }
+        },
+        "selection_cost": 19692.0
+      }
+    },
+    "lhbts_opt/no_loss/literature/N=16": {
+      "beta_z": "2264285040176546.80286545572837250789715192583041078834384601",
+      "beta_z_prime": "1168284712821.77581075603841985786517518198438708943318122235",
+      "beta_h": 62,
+      "beta_msis": "2416017927275236.57350701395565270899945068579274407179981178",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 4640,
+        "signature_bytes": 18730,
+        "round1_bytes": 4320,
+        "round2_bytes": 18656,
+        "communication_bytes": 22976,
+        "codecs": {
+          "z_1": {
+            "order": 46,
+            "l1_bound": 114564767980860084,
+            "rice_bits": 123576,
+            "fixed_bits": 135680,
+            "mode": "rice",
+            "bytes": 15447
+          },
+          "z_2": {
+            "order": 37,
+            "l1_bound": 18692555405149,
+            "rice_bits": 10000,
+            "fixed_bits": 10752,
+            "mode": "rice",
+            "bytes": 1250
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 142848,
+            "rice_bits": 20592,
+            "fixed_bits": 16128,
+            "mode": "fixed",
+            "bytes": 2016
+          }
+        },
+        "selection_cost": 21027.6
+      }
+    },
+    "lhbts_opt/no_loss/literature/N=64": {
+      "beta_z": "3473038917683728.78645447658137739463398393771309015293626528",
+      "beta_z_prime": "2336569425643.55162151207683971573035036396877417886636244470",
+      "beta_h": 122,
+      "beta_msis": "3776504849780813.52108996252766464441031843929677067023413784",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 4640,
+        "signature_bytes": 19268,
+        "round1_bytes": 5184,
+        "round2_bytes": 19008,
+        "communication_bytes": 24192,
+        "codecs": {
+          "z_1": {
+            "order": 46,
+            "l1_bound": 175723414116585960,
+            "rice_bits": 125314,
+            "fixed_bits": 135680,
+            "mode": "rice",
+            "bytes": 15665
+          },
+          "z_2": {
+            "order": 38,
+            "l1_bound": 37385110810297,
+            "rice_bits": 10256,
+            "fixed_bits": 11008,
+            "mode": "rice",
+            "bytes": 1282
+          },
+          "h": {
+            "order": 7,
+            "l1_bound": 281088,
+            "rice_bits": 22824,
+            "fixed_bits": 18432,
+            "mode": "fixed",
+            "bytes": 2304
+          }
+        },
+        "selection_cost": 21687.2
+      }
+    },
+    "lhbts_opt/no_loss/literature/N=256": {
+      "beta_z": "14956330953439224.9862316348891218710419540129269549636788814",
+      "beta_z_prime": "4673138851287.10324302415367943146070072793754835773272488940",
+      "beta_h": 33,
+      "beta_msis": "17515374915241709.1444910876408522932419613359220176002441198",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 4192,
+        "signature_bytes": 19907,
+        "round1_bytes": 5760,
+        "round2_bytes": 19008,
+        "communication_bytes": 24768,
+        "codecs": {
+          "z_1": {
+            "order": 49,
+            "l1_bound": 756737140034331174,
+            "rice_bits": 130688,
+            "fixed_bits": 140800,
+            "mode": "rice",
+            "bytes": 16336
+          },
+          "z_2": {
+            "order": 39,
+            "l1_bound": 74770221620594,
+            "rice_bits": 10512,
+            "fixed_bits": 11264,
+            "mode": "rice",
+            "bytes": 1314
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 84480,
+            "rice_bits": 20560,
+            "fixed_bits": 17920,
+            "mode": "fixed",
+            "bytes": 2240
+          }
+        },
+        "selection_cost": 22383.8
+      }
+    },
+    "lhbts_opt/no_loss/literature/N=1024": {
+      "beta_z": "13383189038964965.2152299163583332936169265368134460287023880",
+      "beta_z_prime": "9346277702574.20648604830735886292140145587509671546544977879",
+      "beta_h": 126,
+      "beta_msis": "13543132472603325.1363179937518030402499639547492777355702472",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 5472,
+        "signature_bytes": 20205,
+        "round1_bytes": 6400,
+        "round2_bytes": 19008,
+        "communication_bytes": 25408,
+        "codecs": {
+          "z_1": {
+            "order": 48,
+            "l1_bound": 677141755515667704,
+            "rice_bits": 130251,
+            "fixed_bits": 140800,
+            "mode": "rice",
+            "bytes": 16282
+          },
+          "z_2": {
+            "order": 40,
+            "l1_bound": 149540443241188,
+            "rice_bits": 10768,
+            "fixed_bits": 11520,
+            "mode": "rice",
+            "bytes": 1346
+          },
+          "h": {
+            "order": 7,
+            "l1_bound": 322560,
+            "rice_bits": 25520,
+            "fixed_bits": 20480,
+            "mode": "fixed",
+            "bytes": 2560
+          }
+        },
+        "selection_cost": 22745.8
+      }
+    },
+    "lhbts/no_loss/runtime/N=4": {
+      "beta_z": "618434104442379.410646166904367788927836986064691322318750179",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "618434104442379.410646166904386384280061891499469848771544111",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 14720,
+        "signature_bytes": 29435,
+        "round1_bytes": 14688,
+        "round2_bytes": 32640,
+        "communication_bytes": 47328,
+        "codecs": {
+          "z": {
+            "order": 43,
+            "l1_bound": 44251542308395682,
+            "rice_bits": 235341,
+            "fixed_bits": 261120,
+            "mode": "rice",
+            "bytes": 29418
+          }
+        },
+        "selection_cost": 34167.8
+      }
+    },
+    "lhbts/no_loss/runtime/N=16": {
+      "beta_z": "1236868208880738.00201589893336795669535405818165122088607362",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "1236868208880738.00201589893337725437146654112398690166781715",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 15008,
+        "signature_bytes": 30075,
+        "round1_bytes": 14976,
+        "round2_bytes": 33280,
+        "communication_bytes": 48256,
+        "codecs": {
+          "z": {
+            "order": 44,
+            "l1_bound": 88503084616503656,
+            "rice_bits": 240461,
+            "fixed_bits": 266240,
+            "mode": "rice",
+            "bytes": 30058
+          }
+        },
+        "selection_cost": 34900.6
+      }
+    },
+    "lhbts/no_loss/runtime/N=64": {
+      "beta_z": "4947472835514910.36951072598273658446077640483114203604144100",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "4947472835514910.36951072598273890887980452934484425844971809",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 16160,
+        "signature_bytes": 31355,
+        "round1_bytes": 16128,
+        "round2_bytes": 35840,
+        "communication_bytes": 51968,
+        "codecs": {
+          "z": {
+            "order": 46,
+            "l1_bound": 354012338465439211,
+            "rice_bits": 250701,
+            "fixed_bits": 276480,
+            "mode": "rice",
+            "bytes": 31338
+          }
+        },
+        "selection_cost": 36551.8
+      }
+    },
+    "lhbts/no_loss/runtime/N=256": {
+      "beta_z": "5118223394977496.78537831977116551564865766865485139516195662",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "5118223394977496.78537831977116776252205738874695853962659211",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 16160,
+        "signature_bytes": 32935,
+        "round1_bytes": 16128,
+        "round2_bytes": 37632,
+        "communication_bytes": 53760,
+        "codecs": {
+          "z": {
+            "order": 46,
+            "l1_bound": 375274338098851859,
+            "rice_bits": 263337,
+            "fixed_bits": 290304,
+            "mode": "rice",
+            "bytes": 32918
+          }
+        },
+        "selection_cost": 38311.0
+      }
+    },
+    "lhbts/no_loss/runtime/N=1024": {
+      "beta_z": "10236446789950868.2972213706672375543705123223354404263893861",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "10236446789950868.2972213706672386778072121828342373949955441",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 16736,
+        "signature_bytes": 33607,
+        "round1_bytes": 16704,
+        "round2_bytes": 38976,
+        "communication_bytes": 55680,
+        "codecs": {
+          "z": {
+            "order": 47,
+            "l1_bound": 750548676197401247,
+            "rice_bits": 268713,
+            "fixed_bits": 295680,
+            "mode": "rice",
+            "bytes": 33590
+          }
+        },
+        "selection_cost": 39175.0
+      }
+    },
+    "lhbts_opt/no_loss/runtime/N=4": {
+      "beta_z": "1518943067024707.78770192299254630149173591078384779789955604",
+      "beta_z_prime": "584142356410.887905378019209928932587590992193544716590611174",
+      "beta_h": 36,
+      "beta_msis": "1537909753539777.56735910711839605609044627328920691471580267",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 5216,
+        "signature_bytes": 18517,
+        "round1_bytes": 4032,
+        "round2_bytes": 18304,
+        "communication_bytes": 22336,
+        "codecs": {
+          "z_1": {
+            "order": 45,
+            "l1_bound": 76853115646717996,
+            "rice_bits": 122128,
+            "fixed_bits": 133120,
+            "mode": "rice",
+            "bytes": 15266
+          },
+          "z_2": {
+            "order": 36,
+            "l1_bound": 9346277702575,
+            "rice_bits": 9744,
+            "fixed_bits": 10496,
+            "mode": "rice",
+            "bytes": 1218
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 82944,
+            "rice_bits": 18720,
+            "fixed_bits": 16128,
+            "mode": "fixed",
+            "bytes": 2016
+          }
+        },
+        "selection_cost": 20750.6
+      }
+    },
+    "lhbts_opt/no_loss/runtime/N=16": {
+      "beta_z": "8894556011819954.30066167356073949716639443992362529747582923",
+      "beta_z_prime": "1168284712821.77581075603841985786517518198438708943318122235",
+      "beta_h": 10,
+      "beta_msis": "8974526192186261.76822857215887890030377496518573030671401533",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 5472,
+        "signature_bytes": 18947,
+        "round1_bytes": 4480,
+        "round2_bytes": 18656,
+        "communication_bytes": 23136,
+        "codecs": {
+          "z_1": {
+            "order": 48,
+            "l1_bound": 450032892372713550,
+            "rice_bits": 128637,
+            "fixed_bits": 138240,
+            "mode": "rice",
+            "bytes": 16080
+          },
+          "z_2": {
+            "order": 37,
+            "l1_bound": 18692555405149,
+            "rice_bits": 10000,
+            "fixed_bits": 10752,
+            "mode": "rice",
+            "bytes": 1250
+          },
+          "h": {
+            "order": 4,
+            "l1_bound": 25600,
+            "rice_bits": 16000,
+            "fixed_bits": 12800,
+            "mode": "fixed",
+            "bytes": 1600
+          }
+        },
+        "selection_cost": 21260.6
+      }
+    },
+    "lhbts_opt/no_loss/runtime/N=64": {
+      "beta_z": "7142657265229224.85384842358339860222971726585471218059478711",
+      "beta_z_prime": "2336569425643.55162151207683971573035036396877417886636244470",
+      "beta_h": 37,
+      "beta_msis": "7782418450590785.31193202516524876368019571235541462237277097",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 4512,
+        "signature_bytes": 19540,
+        "round1_bytes": 5120,
+        "round2_bytes": 18656,
+        "communication_bytes": 23776,
+        "codecs": {
+          "z_1": {
+            "order": 48,
+            "l1_bound": 361393048065179975,
+            "rice_bits": 128007,
+            "fixed_bits": 138240,
+            "mode": "rice",
+            "bytes": 16001
+          },
+          "z_2": {
+            "order": 38,
+            "l1_bound": 37385110810297,
+            "rice_bits": 10256,
+            "fixed_bits": 11008,
+            "mode": "rice",
+            "bytes": 1282
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 94720,
+            "rice_bits": 20880,
+            "fixed_bits": 17920,
+            "mode": "fixed",
+            "bytes": 2240
+          }
+        },
+        "selection_cost": 21917.6
+      }
+    },
+    "lhbts_opt/no_loss/runtime/N=256": {
+      "beta_z": "27291107391711290.9753219330173257001848178177805099229681510",
+      "beta_z_prime": "4673138851287.10324302415367943146070072793754835773272488940",
+      "beta_h": 37,
+      "beta_msis": "28570629443090787.6806014185507308050253911238156268894578619",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 4832,
+        "signature_bytes": 20185,
+        "round1_bytes": 5760,
+        "round2_bytes": 19360,
+        "communication_bytes": 25120,
+        "codecs": {
+          "z_1": {
+            "order": 49,
+            "l1_bound": 1380832947617035889,
+            "rice_bits": 132905,
+            "fixed_bits": 143360,
+            "mode": "rice",
+            "bytes": 16614
+          },
+          "z_2": {
+            "order": 39,
+            "l1_bound": 74770221620594,
+            "rice_bits": 10512,
+            "fixed_bits": 11264,
+            "mode": "rice",
+            "bytes": 1314
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 94720,
+            "rice_bits": 20880,
+            "fixed_bits": 17920,
+            "mode": "fixed",
+            "bytes": 2240
+          }
+        },
+        "selection_cost": 22697.0
+      }
+    },
+    "lhbts_opt/no_loss/runtime/N=1024": {
+      "beta_z": "113909009194570757.201215343210119876426117921875423145752958",
+      "beta_z_prime": "9346277702574.20648604830735886292140145587509671546544977879",
+      "beta_h": 38,
+      "beta_msis": "119276904153080296.696221704871936341463559527984854780488961",
+      "sizes": {
+        "chal_bits": 132,
+        "pk_bytes": 5312,
+        "signature_bytes": 21107,
+        "round1_bytes": 7040,
+        "round2_bytes": 20064,
+        "communication_bytes": 27104,
+        "codecs": {
+          "z_1": {
+            "order": 51,
+            "l1_bound": 5763390641086489947,
+            "rice_bits": 138238,
+            "fixed_bits": 148480,
+            "mode": "rice",
+            "bytes": 17280
+          },
+          "z_2": {
+            "order": 40,
+            "l1_bound": 149540443241188,
+            "rice_bits": 10768,
+            "fixed_bits": 11520,
+            "mode": "rice",
+            "bytes": 1346
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 107008,
+            "rice_bits": 23056,
+            "fixed_bits": 19712,
+            "mode": "fixed",
+            "bytes": 2464
+          }
+        },
+        "selection_cost": 23817.4
+      }
+    },
+    "lhbts/with_loss/literature/N=4": {
+      "beta_z": "3702499928701174.55932609596527495648442816481175558240268944",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "3702499928701174.55932609596528049328399461107935532619372277",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 36512,
+        "signature_bytes": 55432,
+        "round1_bytes": 36480,
+        "round2_bytes": 65664,
+        "communication_bytes": 102144,
+        "codecs": {
+          "z": {
+            "order": 46,
+            "l1_bound": 355439993155312758,
+            "rice_bits": 443254,
+            "fixed_bits": 488448,
+            "mode": "rice",
+            "bytes": 55407
+          }
+        },
+        "selection_cost": 65646.4
+      }
+    },
+    "lhbts/with_loss/literature/N=16": {
+      "beta_z": "7404999857392621.02381649747229649760401836942637416847497632",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "7404999857392621.02381649747229926600380159619707561403148241",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 37728,
+        "signature_bytes": 56584,
+        "round1_bytes": 37696,
+        "round2_bytes": 71424,
+        "communication_bytes": 109120,
+        "codecs": {
+          "z": {
+            "order": 47,
+            "l1_bound": 710879986309691619,
+            "rice_bits": 452470,
+            "fixed_bits": 497664,
+            "mode": "rice",
+            "bytes": 56559
+          }
+        },
+        "selection_cost": 67496.0
+      }
+    },
+    "lhbts/with_loss/literature/N=64": {
+      "beta_z": "15106549890601995.2271463275110236242880224331360297221144486",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "15106549890601995.2271463275110249813152820295412064315598980",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 39072,
+        "signature_bytes": 59347,
+        "round1_bytes": 39040,
+        "round2_bytes": 72224,
+        "communication_bytes": 111264,
+        "codecs": {
+          "z": {
+            "order": 48,
+            "l1_bound": 1470232890186151782,
+            "rice_bits": 474574,
+            "fixed_bits": 520960,
+            "mode": "rice",
+            "bytes": 59322
+          }
+        },
+        "selection_cost": 70473.4
+      }
+    },
+    "lhbts/with_loss/literature/N=256": {
+      "beta_z": "30213099781194124.3654037074050962623458228236220750844876862",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "30213099781194124.3654037074050969408594526220462320909684922",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 40352,
+        "signature_bytes": 60531,
+        "round1_bytes": 40320,
+        "round2_bytes": 82880,
+        "communication_bytes": 123200,
+        "codecs": {
+          "z": {
+            "order": 49,
+            "l1_bound": 2940465780371343354,
+            "rice_bits": 484046,
+            "fixed_bits": 530432,
+            "mode": "rice",
+            "bytes": 60506
+          }
+        },
+        "selection_cost": 72851.0
+      }
+    },
+    "lhbts/with_loss/literature/N=1024": {
+      "beta_z": "61606668679424573.3641905426497296383366643034914188404004872",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "61606668679424573.3641905426497299710928486489468720844062958",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 42272,
+        "signature_bytes": 63391,
+        "round1_bytes": 42240,
+        "round2_bytes": 80256,
+        "communication_bytes": 122496,
+        "codecs": {
+          "z": {
+            "order": 50,
+            "l1_bound": 6076304177339441608,
+            "rice_bits": 506921,
+            "fixed_bits": 554496,
+            "mode": "rice",
+            "bytes": 63366
+          }
+        },
+        "selection_cost": 75640.6
+      }
+    },
+    "lhbts_opt/with_loss/literature/N=4": {
+      "beta_z": "59654603249707383.1774773591278935896424386075426303802312973",
+      "beta_z_prime": "2205929873510.61520698076353427745562587428206536612681129700",
+      "beta_h": 15,
+      "beta_msis": "63113738864482177.7886797976475754093952537798208992723239850",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 12544,
+        "signature_bytes": 28626,
+        "round1_bytes": 9568,
+        "round2_bytes": 27360,
+        "communication_bytes": 36928,
+        "codecs": {
+          "z_1": {
+            "order": 50,
+            "l1_bound": 3571313390469382383,
+            "rice_bits": 189127,
+            "fixed_bits": 204288,
+            "mode": "rice",
+            "bytes": 23641
+          },
+          "z_2": {
+            "order": 38,
+            "l1_bound": 35294877976170,
+            "rice_bits": 10240,
+            "fixed_bits": 11008,
+            "mode": "rice",
+            "bytes": 1280
+          },
+          "h": {
+            "order": 4,
+            "l1_bound": 88320,
+            "rice_bits": 40480,
+            "fixed_bits": 29440,
+            "mode": "fixed",
+            "bytes": 3680
+          }
+        },
+        "selection_cost": 32318.8
+      }
+    },
+    "lhbts_opt/with_loss/literature/N=16": {
+      "beta_z": "64659082853022875.3863825553880654161752703841361942281168248",
+      "beta_z_prime": "4411859747021.23041396152706855491125174856413073225362259400",
+      "beta_h": 29,
+      "beta_msis": "65523866895606498.2828917640239841736563846472354168804650343",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 14016,
+        "signature_bytes": 29461,
+        "round1_bytes": 11040,
+        "round2_bytes": 27360,
+        "communication_bytes": 38400,
+        "codecs": {
+          "z_1": {
+            "order": 50,
+            "l1_bound": 3870914159664661349,
+            "rice_bits": 189660,
+            "fixed_bits": 204288,
+            "mode": "rice",
+            "bytes": 23708
+          },
+          "z_2": {
+            "order": 39,
+            "l1_bound": 70589755952340,
+            "rice_bits": 10496,
+            "fixed_bits": 11264,
+            "mode": "rice",
+            "bytes": 1312
+          },
+          "h": {
+            "order": 5,
+            "l1_bound": 170752,
+            "rice_bits": 46000,
+            "fixed_bits": 35328,
+            "mode": "fixed",
+            "bytes": 4416
+          }
+        },
+        "selection_cost": 33301.0
+      }
+    },
+    "lhbts_opt/with_loss/literature/N=64": {
+      "beta_z": "284368710246354623.547029057502558204275485376892478773941005",
+      "beta_z_prime": "8823719494042.46082792305413710982250349712826146450724518801",
+      "beta_h": 29,
+      "beta_msis": "286135477432428537.316454713758226622503520188507271872867998",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 15392,
+        "signature_bytes": 30642,
+        "round1_bytes": 12288,
+        "round2_bytes": 28320,
+        "communication_bytes": 40608,
+        "codecs": {
+          "z_1": {
+            "order": 53,
+            "l1_bound": 17024164564170421927,
+            "rice_bits": 197316,
+            "fixed_bits": 211456,
+            "mode": "rice",
+            "bytes": 24665
+          },
+          "z_2": {
+            "order": 40,
+            "l1_bound": 141179511904680,
+            "rice_bits": 10752,
+            "fixed_bits": 11520,
+            "mode": "rice",
+            "bytes": 1344
+          },
+          "h": {
+            "order": 5,
+            "l1_bound": 178176,
+            "rice_bits": 48000,
+            "fixed_bits": 36864,
+            "mode": "fixed",
+            "bytes": 4608
+          }
+        },
+        "selection_cost": 34702.8
+      }
+    },
+    "lhbts_opt/with_loss/literature/N=256": {
+      "beta_z": "142772036719023143.188185346851201359139751096316774642369245",
+      "beta_z_prime": "17647438988084.9216558461082742196450069942565229290144903760",
+      "beta_h": 30,
+      "beta_msis": "143655421327988278.822556119374725176095604948153973508897874",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 15392,
+        "signature_bytes": 31940,
+        "round1_bytes": 13824,
+        "round2_bytes": 29696,
+        "communication_bytes": 43520,
+        "codecs": {
+          "z_1": {
+            "order": 52,
+            "l1_bound": 8847259528270247138,
+            "rice_bits": 207448,
+            "fixed_bits": 222720,
+            "mode": "rice",
+            "bytes": 25931
+          },
+          "z_2": {
+            "order": 41,
+            "l1_bound": 282359023809359,
+            "rice_bits": 11008,
+            "fixed_bits": 11776,
+            "mode": "rice",
+            "bytes": 1376
+          },
+          "h": {
+            "order": 5,
+            "l1_bound": 184320,
+            "rice_bits": 48384,
+            "fixed_bits": 36864,
+            "mode": "fixed",
+            "bytes": 4608
+          }
+        },
+        "selection_cost": 36292.0
+      }
+    },
+    "lhbts_opt/with_loss/literature/N=1024": {
+      "beta_z": "595822885576447939.664696937420543327001171897967577205617518",
+      "beta_z_prime": "35294877976169.8433116922165484392900139885130458580289807520",
+      "beta_h": 30,
+      "beta_msis": "624091159374897060.240311886064400851601844832468327058687391",
+      "sizes": {
+        "chal_bits": 200,
+        "pk_bytes": 13856,
+        "signature_bytes": 32954,
+        "round1_bytes": 16128,
+        "round2_bytes": 31232,
+        "communication_bytes": 47360,
+        "codecs": {
+          "z_1": {
+            "order": 54,
+            "l1_bound": 36921793810029283316,
+            "rice_bits": 215299,
+            "fixed_bits": 234240,
+            "mode": "rice",
+            "bytes": 26913
+          },
+          "z_2": {
+            "order": 42,
+            "l1_bound": 564718047618718,
+            "rice_bits": 11264,
+            "fixed_bits": 12032,
+            "mode": "rice",
+            "bytes": 1408
+          },
+          "h": {
+            "order": 5,
+            "l1_bound": 184320,
+            "rice_bits": 48384,
+            "fixed_bits": 36864,
+            "mode": "fixed",
+            "bytes": 4608
+          }
+        },
+        "selection_cost": 37690.0
+      }
+    },
+    "lhbts/with_loss/runtime/N=4": {
+      "beta_z": "3343005220694353.90534232594746578462821676494855542293114867",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "3343005220694353.90534232594747505772172200368441059246788111",
+      "sizes": {
+        "chal_bits": 263,
+        "pk_bytes": 44384,
+        "signature_bytes": 65822,
+        "round1_bytes": 44352,
+        "round2_bytes": 86688,
+        "communication_bytes": 131040,
+        "codecs": {
+          "z": {
+            "order": 45,
+            "l1_bound": 350744819537981890,
+            "rice_bits": 526305,
+            "fixed_bits": 583424,
+            "mode": "rice",
+            "bytes": 65789
+          }
+        },
+        "selection_cost": 78926.0
+      }
+    },
+    "lhbts/with_loss/runtime/N=16": {
+      "beta_z": "4865773143207153.68927226828396393443426210466555814858059166",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "4865773143207153.68927226828397040822559452127638367120930369",
+      "sizes": {
+        "chal_bits": 265,
+        "pk_bytes": 45664,
+        "signature_bytes": 68045,
+        "round1_bytes": 45632,
+        "round2_bytes": 87296,
+        "communication_bytes": 132928,
+        "codecs": {
+          "z": {
+            "order": 46,
+            "l1_bound": 516414202592203555,
+            "rice_bits": 544085,
+            "fixed_bits": 608256,
+            "mode": "rice",
+            "bytes": 68011
+          }
+        },
+        "selection_cost": 81337.8
+      }
+    },
+    "lhbts/with_loss/runtime/N=64": {
+      "beta_z": "9880475307147253.22376190663332353403876599534339463564693395",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "9880475307147253.22376190663332672214450188173349587826353957",
+      "sizes": {
+        "chal_bits": 265,
+        "pk_bytes": 47648,
+        "signature_bytes": 71038,
+        "round1_bytes": 47616,
+        "round2_bytes": 89280,
+        "communication_bytes": 136896,
+        "codecs": {
+          "z": {
+            "order": 47,
+            "l1_bound": 1060483892965889852,
+            "rice_bits": 568030,
+            "fixed_bits": 633600,
+            "mode": "rice",
+            "bytes": 71004
+          }
+        },
+        "selection_cost": 84727.6
+      }
+    },
+    "lhbts/with_loss/runtime/N=256": {
+      "beta_z": "20057302743499499.2017975729374198493487076615828981217896641",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "20057302743499499.2017975729374214198490088652947711727102897",
+      "sizes": {
+        "chal_bits": 265,
+        "pk_bytes": 49632,
+        "signature_bytes": 74096,
+        "round1_bytes": 49600,
+        "round2_bytes": 91264,
+        "communication_bytes": 140864,
+        "codecs": {
+          "z": {
+            "order": 48,
+            "l1_bound": 2176563932445717645,
+            "rice_bits": 592489,
+            "fixed_bits": 659456,
+            "mode": "rice",
+            "bytes": 74062
+          }
+        },
+        "selection_cost": 88182.4
+      }
+    },
+    "lhbts/with_loss/runtime/N=1024": {
+      "beta_z": "40114605486982048.9101567585402165000198985877280660961092056",
+      "beta_z_prime": "0",
+      "beta_h": 0,
+      "beta_msis": "40114605486982048.9101567585402172852700491899157918069184317",
+      "sizes": {
+        "chal_bits": 265,
+        "pk_bytes": 50816,
+        "signature_bytes": 75568,
+        "round1_bytes": 50784,
+        "round2_bytes": 101568,
+        "communication_bytes": 152352,
+        "codecs": {
+          "z": {
+            "order": 49,
+            "l1_bound": 4353127864889595976,
+            "rice_bits": 604265,
+            "fixed_bits": 671232,
+            "mode": "rice",
+            "bytes": 75534
+          }
+        },
+        "selection_cost": 90803.2
+      }
+    },
+    "lhbts_opt/with_loss/runtime/N=4": {
+      "beta_z": "17802909236918083.5712889670641736703084210792781716112114612",
+      "beta_z_prime": "966774206606.145806318907181651911325763534797702387311621712",
+      "beta_h": 37,
+      "beta_msis": "17986178425730570.7541308596034722932813866096731679429373006",
+      "sizes": {
+        "chal_bits": 265,
+        "pk_bytes": 17952,
+        "signature_bytes": 35246,
+        "round1_bytes": 12544,
+        "round2_bytes": 31680,
+        "communication_bytes": 44224,
+        "codecs": {
+          "z_1": {
+            "order": 48,
+            "l1_bound": 1174452403633561004,
+            "rice_bits": 221592,
+            "fixed_bits": 239360,
+            "mode": "rice",
+            "bytes": 27699
+          },
+          "z_2": {
+            "order": 36,
+            "l1_bound": 15468387305699,
+            "rice_bits": 9922,
+            "fixed_bits": 10496,
+            "mode": "rice",
+            "bytes": 1241
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 265216,
+            "rice_bits": 58464,
+            "fixed_bits": 50176,
+            "mode": "fixed",
+            "bytes": 6272
+          }
+        },
+        "selection_cost": 39668.4
+      }
+    },
+    "lhbts_opt/with_loss/runtime/N=16": {
+      "beta_z": "71857866650296492.4772540916446175170158449287614116501140655",
+      "beta_z_prime": "1933548413212.29161263781436330382265152706959540477462324342",
+      "beta_h": 37,
+      "beta_msis": "72044379792910073.2293076965931569494749296081924238376585222",
+      "sizes": {
+        "chal_bits": 265,
+        "pk_bytes": 20448,
+        "signature_bytes": 36600,
+        "round1_bytes": 14848,
+        "round2_bytes": 32832,
+        "communication_bytes": 47680,
+        "codecs": {
+          "z_1": {
+            "order": 50,
+            "l1_bound": 4740441187691538328,
+            "rice_bits": 230372,
+            "fixed_bits": 248064,
+            "mode": "rice",
+            "bytes": 28797
+          },
+          "z_2": {
+            "order": 37,
+            "l1_bound": 30936774611397,
+            "rice_bits": 10178,
+            "fixed_bits": 10752,
+            "mode": "rice",
+            "bytes": 1273
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 274688,
+            "rice_bits": 60552,
+            "fixed_bits": 51968,
+            "mode": "fixed",
+            "bytes": 6496
+          }
+        },
+        "selection_cost": 41368.0
+      }
+    },
+    "lhbts_opt/with_loss/runtime/N=64": {
+      "beta_z": "35994821503795672.5413709851009285748066745389789447054247936",
+      "beta_z_prime": "3867096826424.58322527562872660764530305413919080954924648685",
+      "beta_h": 38,
+      "beta_msis": "36006478781245425.7312297476648199896726784460900818567226317",
+      "sizes": {
+        "chal_bits": 265,
+        "pk_bytes": 23232,
+        "signature_bytes": 37720,
+        "round1_bytes": 16704,
+        "round2_bytes": 34048,
+        "communication_bytes": 50752,
+        "codecs": {
+          "z_1": {
+            "order": 49,
+            "l1_bound": 2443409507801595085,
+            "rice_bits": 239080,
+            "fixed_bits": 258048,
+            "mode": "rice",
+            "bytes": 29885
+          },
+          "z_2": {
+            "order": 38,
+            "l1_bound": 61873549222794,
+            "rice_bits": 10434,
+            "fixed_bits": 11008,
+            "mode": "rice",
+            "bytes": 1305
+          },
+          "h": {
+            "order": 6,
+            "l1_bound": 282112,
+            "rice_bits": 60784,
+            "fixed_bits": 51968,
+            "mode": "fixed",
+            "bytes": 6496
+          }
+        },
+        "selection_cost": 42795.2
+      }
+    },
+    "lhbts_opt/with_loss/runtime/N=256": {
+      "beta_z": "1132476255759138016.60128258367432757295030884409848382603614",
+      "beta_z_prime": "10850646371655.7686001560398320971267799365413385563946032302",
+      "beta_h": 15,
+      "beta_msis": "1144621949979337311.48968952666426521688528190576284773819107",
+      "sizes": {
+        "chal_bits": 263,
+        "pk_bytes": 19872,
+        "signature_bytes": 39092,
+        "round1_bytes": 17856,
+        "round2_bytes": 37088,
+        "communication_bytes": 54944,
+        "codecs": {
+          "z_1": {
+            "order": 54,
+            "l1_bound": 76875037438083593876,
+            "rice_bits": 261974,
+            "fixed_bits": 281088,
+            "mode": "rice",
+            "bytes": 32747
+          },
+          "z_2": {
+            "order": 40,
+            "l1_bound": 173610341946493,
+            "rice_bits": 10811,
+            "fixed_bits": 11520,
+            "mode": "rice",
+            "bytes": 1352
+          },
+          "h": {
+            "order": 4,
+            "l1_bound": 119040,
+            "rice_bits": 54560,
+            "fixed_bits": 39680,
+            "mode": "fixed",
+            "bytes": 4960
+          }
+        },
+        "selection_cost": 44586.4
+      }
+    },
+    "lhbts_opt/with_loss/runtime/N=1024": {
+      "beta_z": "1143434783836972042.23449219060011604168826334872246879538363",
+      "beta_z_prime": "21701292743311.5372003120796641942535598730826771127892064604",
+      "beta_h": 28,
+      "beta_msis": "1149507631126200653.76296197822946469638222557438743817767798",
+      "sizes": {
+        "chal_bits": 263,
+        "pk_bytes": 20864,
+        "signature_bytes": 40127,
+        "round1_bytes": 20832,
+        "round2_bytes": 37088,
+        "communication_bytes": 57920,
+        "codecs": {
+          "z_1": {
+            "order": 54,
+            "l1_bound": 77618926991586917550,
+            "rice_bits": 262057,
+            "fixed_bits": 281088,
+            "mode": "rice",
+            "bytes": 32758
+          },
+          "z_2": {
+            "order": 41,
+            "l1_bound": 347220683892985,
+            "rice_bits": 11067,
+            "fixed_bits": 11776,
+            "mode": "rice",
+            "bytes": 1384
+          },
+          "h": {
+            "order": 5,
+            "l1_bound": 222208,
+            "rice_bits": 61504,
+            "fixed_bits": 47616,
+            "mode": "fixed",
+            "bytes": 5952
+          }
+        },
+        "selection_cost": 45919.0
+      }
+    }
+  }
+}

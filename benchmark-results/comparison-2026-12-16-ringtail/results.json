@@ -1,0 +1,2231 @@
+{
+  "environment": {
+    "started": "2026-12-17 10:44 UTC",
+    "model": "Mac16,12",
+    "cpu": "Apple M4",
+    "arch": "arm64",
+    "sha3_instructions": true,
+    "os": "macOS 27.2.1",
+    "python": "3.13.13",
+    "cc": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+    "go": "go version go1.26.11 darwin/arm64",
+    "power": "Now drawing from 'AC Power'",
+    "loadavg_start": [
+      1.89453125,
+      1.82861328125,
+      1.84033203125
+    ],
+    "lhbts_commit": "92d2492a160d9f76fa7179f7db296552f96655ea",
+    "lhbts_dirty": true,
+    "third_party": {
+      "ec24-thrc": {
+        "url": "https://github.com/masksign/ec24-thrc.git",
+        "commit": "8ef114a100e35feec69ca1121f168eef1dba0aca",
+        "patch": "ec24-thrc-arm64.patch"
+      },
+      "ringtail": {
+        "url": "https://github.com/daryakaviani/ringtail.git",
+        "commit": "1e181c356492e9360765cf27d58497018172ba3c",
+        "patch": "ringtail-per-run.patch"
+      }
+    },
+    "flags": {
+      "lhbts": "c/Makefile (-O2; armv8-sha3 adds -march=armv8.2-a+sha3)",
+      "traccoon": "their Makefile: -Ofast, plus -mcpu=native (portable C, no AVX2)",
+      "ringtail": "go build, GOMAXPROCS=1 (BLAKE3 assembly on amd64 only)"
+    }
+  },
+  "parties": [
+    4,
+    16,
+    64,
+    256,
+    1024
+  ],
+  "runs": {
+    "4": 50,
+    "16": 50,
+    "64": 20,
+    "256": 4,
+    "1024": 2
+  },
+  "lhbts_rows": {
+    "base": "paper-prior-work-base-N%d",
+    "opt": "paper-prior-work-opt-N%d",
+    "opt-losses": "paper-losses-prior-work-opt-N%d",
+    "opt-losses-tA": "paper-losses-running-time-opt-N%d"
+  },
+  "results": [
+    {
+      "impl": "ringtail",
+      "n": 4,
+      "kept": 50,
+      "attempted": 50,
+      "loadavg_before": [
+        1.89453125,
+        1.82861328125,
+        1.84033203125
+      ],
+      "seconds": 14.2,
+      "aggregate": {
+        "keygen_ms": 3.00018752,
+        "keygen_per_party_ms": 0.75004688,
+        "signing_ms": 66.78972988,
+        "online_ms": 2.47849278,
+        "combine_ms": 0.051175,
+        "verify_ms": 0.68516592,
+        "rounds": {
+          "Sign1": 9.56483166,
+          "Sign2 preprocess": 54.74640544,
+          "Sign2 online": 2.47849278
+        },
+        "signing_range_ms": [
+          64.702979,
+          70.155333
+        ]
+      },
+      "records": [
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.11225,
+            "keygen_per_party_ms": 0.7780625,
+            "rounds": {
+              "Sign1": 9.855,
+              "Sign2 preprocess": 56.172417,
+              "Sign2 online": 2.444573
+            },
+            "signing_ms": 68.47199,
+            "online_ms": 2.444573,
+            "combine_ms": 0.079792,
+            "verify_ms": 0.575792
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.107791,
+            "keygen_per_party_ms": 0.77694775,
+            "rounds": {
+              "Sign1": 9.862031,
+              "Sign2 preprocess": 55.226417,
+              "Sign2 online": 2.607437
+            },
+            "signing_ms": 67.695885,
+            "online_ms": 2.607437,
+            "combine_ms": 0.113583,
+            "verify_ms": 1.4365
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.845459,
+            "keygen_per_party_ms": 0.96136475,
+            "rounds": {
+              "Sign1": 9.544958,
+              "Sign2 preprocess": 54.026562,
+              "Sign2 online": 2.430323
+            },
+            "signing_ms": 66.001843,
+            "online_ms": 2.430323,
+            "combine_ms": 0.041042,
+            "verify_ms": 0.574916
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.163583,
+            "keygen_per_party_ms": 0.79089575,
+            "rounds": {
+              "Sign1": 9.537125,
+              "Sign2 preprocess": 54.81626,
+              "Sign2 online": 2.573208
+            },
+            "signing_ms": 66.926593,
+            "online_ms": 2.573208,
+            "combine_ms": 0.045375,
+            "verify_ms": 0.584292
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.017,
+            "keygen_per_party_ms": 0.75425,
+            "rounds": {
+              "Sign1": 9.564052,
+              "Sign2 preprocess": 54.161573,
+              "Sign2 online": 2.547042
+            },
+            "signing_ms": 66.272667,
+            "online_ms": 2.547042,
+            "combine_ms": 0.045542,
+            "verify_ms": 0.575917
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.025667,
+            "keygen_per_party_ms": 0.75641675,
+            "rounds": {
+              "Sign1": 9.408208,
+              "Sign2 preprocess": 54.427521,
+              "Sign2 online": 2.393813
+            },
+            "signing_ms": 66.229542,
+            "online_ms": 2.393813,
+            "combine_ms": 0.042375,
+            "verify_ms": 0.562958
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 4.439417,
+            "keygen_per_party_ms": 1.10985425,
+            "rounds": {
+              "Sign1": 9.43075,
+              "Sign2 preprocess": 54.991802,
+              "Sign2 online": 2.406448
+            },
+            "signing_ms": 66.829,
+            "online_ms": 2.406448,
+            "combine_ms": 0.043792,
+            "verify_ms": 0.569083
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.074375,
+            "keygen_per_party_ms": 0.76859375,
+            "rounds": {
+              "Sign1": 9.608666,
+              "Sign2 preprocess": 53.482312,
+              "Sign2 online": 2.493125
+            },
+            "signing_ms": 65.584103,
+            "online_ms": 2.493125,
+            "combine_ms": 0.040375,
+            "verify_ms": 0.569625
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.160666,
+            "keygen_per_party_ms": 0.7901665,
+            "rounds": {
+              "Sign1": 9.33325,
+              "Sign2 preprocess": 53.810396,
+              "Sign2 online": 2.469802
+            },
+            "signing_ms": 65.61344799999999,
+            "online_ms": 2.469802,
+            "combine_ms": 0.041625,
+            "verify_ms": 0.825167
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.345416,
+            "keygen_per_party_ms": 0.836354,
+            "rounds": {
+              "Sign1": 9.670469,
+              "Sign2 preprocess": 54.516209,
+              "Sign2 online": 2.451208
+            },
+            "signing_ms": 66.63788600000001,
+            "online_ms": 2.451208,
+            "combine_ms": 0.047666,
+            "verify_ms": 0.827875
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.380709,
+            "keygen_per_party_ms": 0.84517725,
+            "rounds": {
+              "Sign1": 9.781865,
+              "Sign2 preprocess": 55.066073,
+              "Sign2 online": 2.442761
+            },
+            "signing_ms": 67.290699,
+            "online_ms": 2.442761,
+            "combine_ms": 0.039791,
+            "verify_ms": 0.606292
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.026416,
+            "keygen_per_party_ms": 0.756604,
+            "rounds": {
+              "Sign1": 9.47949,
+              "Sign2 preprocess": 53.907854,
+              "Sign2 online": 2.419906
+            },
+            "signing_ms": 65.80725,
+            "online_ms": 2.419906,
+            "combine_ms": 0.044208,
+            "verify_ms": 0.568958
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.063125,
+            "keygen_per_party_ms": 0.76578125,
+            "rounds": {
+              "Sign1": 9.476844,
+              "Sign2 preprocess": 53.755656,
+              "Sign2 online": 2.474667
+            },
+            "signing_ms": 65.707167,
+            "online_ms": 2.474667,
+            "combine_ms": 0.043875,
+            "verify_ms": 0.572417
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.977417,
+            "keygen_per_party_ms": 0.74435425,
+            "rounds": {
+              "Sign1": 9.490198,
+              "Sign2 preprocess": 53.970521,
+              "Sign2 online": 2.455958
+            },
+            "signing_ms": 65.91667699999999,
+            "online_ms": 2.455958,
+            "combine_ms": 0.038458,
+            "verify_ms": 0.562583
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.088083,
+            "keygen_per_party_ms": 0.77202075,
+            "rounds": {
+              "Sign1": 9.462146,
+              "Sign2 preprocess": 54.733979,
+              "Sign2 online": 2.387823
+            },
+            "signing_ms": 66.58394799999999,
+            "online_ms": 2.387823,
+            "combine_ms": 0.041334,
+            "verify_ms": 0.792209
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.162375,
+            "keygen_per_party_ms": 0.79059375,
+            "rounds": {
+              "Sign1": 9.733573,
+              "Sign2 preprocess": 55.013062,
+              "Sign2 online": 2.537854
+            },
+            "signing_ms": 67.284489,
+            "online_ms": 2.537854,
+            "combine_ms": 0.051917,
+            "verify_ms": 0.596584
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.813542,
+            "keygen_per_party_ms": 0.7033855,
+            "rounds": {
+              "Sign1": 9.645177,
+              "Sign2 preprocess": 54.388218,
+              "Sign2 online": 2.522031
+            },
+            "signing_ms": 66.555426,
+            "online_ms": 2.522031,
+            "combine_ms": 0.05175,
+            "verify_ms": 0.57525
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.821792,
+            "keygen_per_party_ms": 0.705448,
+            "rounds": {
+              "Sign1": 9.657729,
+              "Sign2 preprocess": 54.553625,
+              "Sign2 online": 2.516667
+            },
+            "signing_ms": 66.728021,
+            "online_ms": 2.516667,
+            "combine_ms": 0.067916,
+            "verify_ms": 0.56975
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.786042,
+            "keygen_per_party_ms": 0.6965105,
+            "rounds": {
+              "Sign1": 9.618209,
+              "Sign2 preprocess": 54.958855,
+              "Sign2 online": 2.402438
+            },
+            "signing_ms": 66.979502,
+            "online_ms": 2.402438,
+            "combine_ms": 0.040875,
+            "verify_ms": 0.609
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.780375,
+            "keygen_per_party_ms": 0.69509375,
+            "rounds": {
+              "Sign1": 9.335094,
+              "Sign2 preprocess": 53.353719,
+              "Sign2 online": 2.404145
+            },
+            "signing_ms": 65.092958,
+            "online_ms": 2.404145,
+            "combine_ms": 0.075167,
+            "verify_ms": 0.633875
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.9335,
+            "keygen_per_party_ms": 0.733375,
+            "rounds": {
+              "Sign1": 9.391083,
+              "Sign2 preprocess": 54.583802,
+              "Sign2 online": 2.416594
+            },
+            "signing_ms": 66.391479,
+            "online_ms": 2.416594,
+            "combine_ms": 0.062875,
+            "verify_ms": 1.195542
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.803625,
+            "keygen_per_party_ms": 0.70090625,
+            "rounds": {
+              "Sign1": 9.294937,
+              "Sign2 preprocess": 52.996646,
+              "Sign2 online": 2.527438
+            },
+            "signing_ms": 64.81902099999999,
+            "online_ms": 2.527438,
+            "combine_ms": 0.040541,
+            "verify_ms": 0.574208
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.952333,
+            "keygen_per_party_ms": 0.73808325,
+            "rounds": {
+              "Sign1": 9.432677,
+              "Sign2 preprocess": 54.70374,
+              "Sign2 online": 2.543667
+            },
+            "signing_ms": 66.68008400000001,
+            "online_ms": 2.543667,
+            "combine_ms": 0.040666,
+            "verify_ms": 0.568375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.027667,
+            "keygen_per_party_ms": 0.75691675,
+            "rounds": {
+              "Sign1": 9.659427,
+              "Sign2 preprocess": 53.523646,
+              "Sign2 online": 2.460114
+            },
+            "signing_ms": 65.643187,
+            "online_ms": 2.460114,
+            "combine_ms": 0.038667,
+            "verify_ms": 0.56275
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.794042,
+            "keygen_per_party_ms": 0.6985105,
+            "rounds": {
+              "Sign1": 9.610886,
+              "Sign2 preprocess": 53.708115,
+              "Sign2 online": 2.537895
+            },
+            "signing_ms": 65.856896,
+            "online_ms": 2.537895,
+            "combine_ms": 0.042542,
+            "verify_ms": 0.574334
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.127792,
+            "keygen_per_party_ms": 0.781948,
+            "rounds": {
+              "Sign1": 9.495656,
+              "Sign2 preprocess": 54.678063,
+              "Sign2 online": 2.495844
+            },
+            "signing_ms": 66.669563,
+            "online_ms": 2.495844,
+            "combine_ms": 0.044292,
+            "verify_ms": 0.570583
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.792542,
+            "keygen_per_party_ms": 0.6981355,
+            "rounds": {
+              "Sign1": 9.498646,
+              "Sign2 preprocess": 54.395677,
+              "Sign2 online": 2.50449
+            },
+            "signing_ms": 66.398813,
+            "online_ms": 2.50449,
+            "combine_ms": 0.050042,
+            "verify_ms": 0.578084
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.811541,
+            "keygen_per_party_ms": 0.70288525,
+            "rounds": {
+              "Sign1": 9.416292,
+              "Sign2 preprocess": 54.224469,
+              "Sign2 online": 2.445052
+            },
+            "signing_ms": 66.085813,
+            "online_ms": 2.445052,
+            "combine_ms": 0.049791,
+            "verify_ms": 0.793959
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.072125,
+            "keygen_per_party_ms": 0.76803125,
+            "rounds": {
+              "Sign1": 9.551073,
+              "Sign2 preprocess": 54.214448,
+              "Sign2 online": 2.385792
+            },
+            "signing_ms": 66.151313,
+            "online_ms": 2.385792,
+            "combine_ms": 0.047834,
+            "verify_ms": 0.826959
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.034542,
+            "keygen_per_party_ms": 0.7586355,
+            "rounds": {
+              "Sign1": 9.425114,
+              "Sign2 preprocess": 53.083208,
+              "Sign2 online": 2.433427
+            },
+            "signing_ms": 64.941749,
+            "online_ms": 2.433427,
+            "combine_ms": 0.042916,
+            "verify_ms": 1.00675
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 3.540875,
+            "keygen_per_party_ms": 0.88521875,
+            "rounds": {
+              "Sign1": 9.979041,
+              "Sign2 preprocess": 55.93226,
+              "Sign2 online": 2.432615
+            },
+            "signing_ms": 68.34391600000001,
+            "online_ms": 2.432615,
+            "combine_ms": 0.048917,
+            "verify_ms": 0.8895
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.837292,
+            "keygen_per_party_ms": 0.709323,
+            "rounds": {
+              "Sign1": 9.536094,
+              "Sign2 preprocess": 54.979104,
+              "Sign2 online": 2.530667
+            },
+            "signing_ms": 67.045865,
+            "online_ms": 2.530667,
+            "combine_ms": 0.042959,
+            "verify_ms": 0.579792
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.806292,
+            "keygen_per_party_ms": 0.701573,
+            "rounds": {
+              "Sign1": 9.542896,
+              "Sign2 preprocess": 54.728844,
+              "Sign2 online": 2.503093
+            },
+            "signing_ms": 66.774833,
+            "online_ms": 2.503093,
+            "combine_ms": 0.042,
+            "verify_ms": 0.575333
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.792167,
+            "keygen_per_party_ms": 0.69804175,
+            "rounds": {
+              "Sign1": 9.421906,
+              "Sign2 preprocess": 52.78074,
+              "Sign2 online": 2.500333
+            },
+            "signing_ms": 64.702979,
+            "online_ms": 2.500333,
+            "combine_ms": 0.119791,
+            "verify_ms": 1.224667
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.945791,
+            "keygen_per_party_ms": 0.73644775,
+            "rounds": {
+              "Sign1": 9.47176,
+              "Sign2 preprocess": 53.224563,
+              "Sign2 online": 2.493823
+            },
+            "signing_ms": 65.190146,
+            "online_ms": 2.493823,
+            "combine_ms": 0.040833,
+            "verify_ms": 0.583792
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.947833,
+            "keygen_per_party_ms": 0.73695825,
+            "rounds": {
+              "Sign1": 9.444011,
+              "Sign2 preprocess": 55.260146,
+              "Sign2 online": 2.535552
+            },
+            "signing_ms": 67.239709,
+            "online_ms": 2.535552,
+            "combine_ms": 0.040125,
+            "verify_ms": 0.587708
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.840666,
+            "keygen_per_party_ms": 0.7101665,
+            "rounds": {
+              "Sign1": 9.817459,
+              "Sign2 preprocess": 56.297208,
+              "Sign2 online": 2.401302
+            },
+            "signing_ms": 68.515969,
+            "online_ms": 2.401302,
+            "combine_ms": 0.049708,
+            "verify_ms": 0.824791
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.814417,
+            "keygen_per_party_ms": 0.70360425,
+            "rounds": {
+              "Sign1": 9.529521,
+              "Sign2 preprocess": 53.799625,
+              "Sign2 online": 2.5315
+            },
+            "signing_ms": 65.860646,
+            "online_ms": 2.5315,
+            "combine_ms": 0.09225,
+            "verify_ms": 0.57775
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.971333,
+            "keygen_per_party_ms": 0.74283325,
+            "rounds": {
+              "Sign1": 9.449104,
+              "Sign2 preprocess": 53.574281,
+              "Sign2 online": 2.454667
+            },
+            "signing_ms": 65.478052,
+            "online_ms": 2.454667,
+            "combine_ms": 0.038875,
+            "verify_ms": 0.564917
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.777125,
+            "keygen_per_party_ms": 0.69428125,
+            "rounds": {
+              "Sign1": 9.645104,
+              "Sign2 preprocess": 53.88551,
+              "Sign2 online": 2.419302
+            },
+            "signing_ms": 65.949916,
+            "online_ms": 2.419302,
+            "combine_ms": 0.03975,
+            "verify_ms": 0.589917
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.78,
+            "keygen_per_party_ms": 0.695,
+            "rounds": {
+              "Sign1": 9.388677,
+              "Sign2 preprocess": 55.24576,
+              "Sign2 online": 2.392209
+            },
+            "signing_ms": 67.026646,
+            "online_ms": 2.392209,
+            "combine_ms": 0.042542,
+            "verify_ms": 0.613667
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.811125,
+            "keygen_per_party_ms": 0.70278125,
+            "rounds": {
+              "Sign1": 9.700708,
+              "Sign2 preprocess": 57.005959,
+              "Sign2 online": 2.541282
+            },
+            "signing_ms": 69.24794899999999,
+            "online_ms": 2.541282,
+            "combine_ms": 0.081875,
+            "verify_ms": 0.759
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.803292,
+            "keygen_per_party_ms": 0.700823,
+            "rounds": {
+              "Sign1": 9.556573,
+              "Sign2 preprocess": 56.479636,
+              "Sign2 online": 2.378
+            },
+            "signing_ms": 68.414209,
+            "online_ms": 2.378,
+            "combine_ms": 0.039459,
+            "verify_ms": 0.56375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.859458,
+            "keygen_per_party_ms": 0.7148645,
+            "rounds": {
+              "Sign1": 9.770302,
+              "Sign2 preprocess": 57.168875,
+              "Sign2 online": 2.423907
+            },
+            "signing_ms": 69.363084,
+            "online_ms": 2.423907,
+            "combine_ms": 0.040625,
+            "verify_ms": 0.59325
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.840333,
+            "keygen_per_party_ms": 0.71008325,
+            "rounds": {
+              "Sign1": 9.470584,
+              "Sign2 preprocess": 55.616438,
+              "Sign2 online": 2.472459
+            },
+            "signing_ms": 67.559481,
+            "online_ms": 2.472459,
+            "combine_ms": 0.042209,
+            "verify_ms": 0.708125
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.871959,
+            "keygen_per_party_ms": 0.71798975,
+            "rounds": {
+              "Sign1": 9.790823,
+              "Sign2 preprocess": 54.602989,
+              "Sign2 online": 2.380583
+            },
+            "signing_ms": 66.774395,
+            "online_ms": 2.380583,
+            "combine_ms": 0.039083,
+            "verify_ms": 0.628208
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.827583,
+            "keygen_per_party_ms": 0.70689575,
+            "rounds": {
+              "Sign1": 9.674062,
+              "Sign2 preprocess": 56.542448,
+              "Sign2 online": 2.506542
+            },
+            "signing_ms": 68.723052,
+            "online_ms": 2.506542,
+            "combine_ms": 0.07475,
+            "verify_ms": 0.57575
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.804417,
+            "keygen_per_party_ms": 0.70110425,
+            "rounds": {
+              "Sign1": 9.397156,
+              "Sign2 preprocess": 57.702125,
+              "Sign2 online": 3.056052
+            },
+            "signing_ms": 70.155333,
+            "online_ms": 3.056052,
+            "combine_ms": 0.047625,
+            "verify_ms": 1.198875
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.800667,
+            "keygen_per_party_ms": 0.70016675,
+            "rounds": {
+              "Sign1": 9.6595,
+              "Sign2 preprocess": 56.38026,
+              "Sign2 online": 2.382167
+            },
+            "signing_ms": 68.421927,
+            "online_ms": 2.382167,
+            "combine_ms": 0.041375,
+            "verify_ms": 0.571
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 2.795542,
+            "keygen_per_party_ms": 0.6988855,
+            "rounds": {
+              "Sign1": 9.725677,
+              "Sign2 preprocess": 56.668656,
+              "Sign2 online": 2.457042
+            },
+            "signing_ms": 68.851375,
+            "online_ms": 2.457042,
+            "combine_ms": 0.057375,
+            "verify_ms": 0.607917
+          }
+        }
+      ]
+    },
+    {
+      "impl": "ringtail",
+      "n": 16,
+      "kept": 50,
+      "attempted": 50,
+      "loadavg_before": [
+        2.25048828125,
+        1.916015625,
+        1.87109375
+      ],
+      "seconds": 86.0,
+      "aggregate": {
+        "keygen_ms": 5.818785800000001,
+        "keygen_per_party_ms": 0.36367411250000004,
+        "signing_ms": 104.47231794,
+        "online_ms": 7.78362042,
+        "combine_ms": 0.06687077999999999,
+        "verify_ms": 0.66800588,
+        "rounds": {
+          "Sign1": 21.09585544,
+          "Sign2 preprocess": 75.59284208,
+          "Sign2 online": 7.78362042
+        },
+        "signing_range_ms": [
+          103.51388,
+          105.752792
+        ]
+      },
+      "records": [
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.590541,
+            "keygen_per_party_ms": 0.3494088125,
+            "rounds": {
+              "Sign1": 21.112568,
+              "Sign2 preprocess": 76.24601,
+              "Sign2 online": 7.634698
+            },
+            "signing_ms": 104.993276,
+            "online_ms": 7.634698,
+            "combine_ms": 0.061708,
+            "verify_ms": 0.568292
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.527,
+            "keygen_per_party_ms": 0.3454375,
+            "rounds": {
+              "Sign1": 21.092148,
+              "Sign2 preprocess": 75.285617,
+              "Sign2 online": 7.935203
+            },
+            "signing_ms": 104.312968,
+            "online_ms": 7.935203,
+            "combine_ms": 0.065667,
+            "verify_ms": 0.579917
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.631,
+            "keygen_per_party_ms": 0.3519375,
+            "rounds": {
+              "Sign1": 21.067065,
+              "Sign2 preprocess": 74.833656,
+              "Sign2 online": 7.883781
+            },
+            "signing_ms": 103.784502,
+            "online_ms": 7.883781,
+            "combine_ms": 0.063917,
+            "verify_ms": 0.560959
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.61625,
+            "keygen_per_party_ms": 0.351015625,
+            "rounds": {
+              "Sign1": 21.079589,
+              "Sign2 preprocess": 75.882948,
+              "Sign2 online": 7.712654
+            },
+            "signing_ms": 104.675191,
+            "online_ms": 7.712654,
+            "combine_ms": 0.067,
+            "verify_ms": 0.579458
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.569042,
+            "keygen_per_party_ms": 0.348065125,
+            "rounds": {
+              "Sign1": 21.140852,
+              "Sign2 preprocess": 76.278846,
+              "Sign2 online": 7.724508
+            },
+            "signing_ms": 105.144206,
+            "online_ms": 7.724508,
+            "combine_ms": 0.063583,
+            "verify_ms": 0.574208
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.66,
+            "keygen_per_party_ms": 0.35375,
+            "rounds": {
+              "Sign1": 21.089529,
+              "Sign2 preprocess": 75.776547,
+              "Sign2 online": 7.744508
+            },
+            "signing_ms": 104.61058399999999,
+            "online_ms": 7.744508,
+            "combine_ms": 0.062208,
+            "verify_ms": 0.588083
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.751125,
+            "keygen_per_party_ms": 0.3594453125,
+            "rounds": {
+              "Sign1": 21.112654,
+              "Sign2 preprocess": 74.907888,
+              "Sign2 online": 7.894755
+            },
+            "signing_ms": 103.915297,
+            "online_ms": 7.894755,
+            "combine_ms": 0.073041,
+            "verify_ms": 0.590167
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.298666,
+            "keygen_per_party_ms": 0.331166625,
+            "rounds": {
+              "Sign1": 21.072669,
+              "Sign2 preprocess": 74.705617,
+              "Sign2 online": 7.735594
+            },
+            "signing_ms": 103.51388,
+            "online_ms": 7.735594,
+            "combine_ms": 0.062458,
+            "verify_ms": 0.571917
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.378083,
+            "keygen_per_party_ms": 0.3361301875,
+            "rounds": {
+              "Sign1": 21.106237,
+              "Sign2 preprocess": 75.927487,
+              "Sign2 online": 7.647963
+            },
+            "signing_ms": 104.681687,
+            "online_ms": 7.647963,
+            "combine_ms": 0.064958,
+            "verify_ms": 0.574375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.442583,
+            "keygen_per_party_ms": 0.3401614375,
+            "rounds": {
+              "Sign1": 21.110292,
+              "Sign2 preprocess": 75.698362,
+              "Sign2 online": 7.81588
+            },
+            "signing_ms": 104.62453400000001,
+            "online_ms": 7.81588,
+            "combine_ms": 0.064875,
+            "verify_ms": 0.568375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.658875,
+            "keygen_per_party_ms": 0.3536796875,
+            "rounds": {
+              "Sign1": 21.106034,
+              "Sign2 preprocess": 75.271276,
+              "Sign2 online": 7.621055
+            },
+            "signing_ms": 103.998365,
+            "online_ms": 7.621055,
+            "combine_ms": 0.062042,
+            "verify_ms": 0.568166
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.565958,
+            "keygen_per_party_ms": 0.347872375,
+            "rounds": {
+              "Sign1": 21.144591,
+              "Sign2 preprocess": 75.491768,
+              "Sign2 online": 7.770276
+            },
+            "signing_ms": 104.406635,
+            "online_ms": 7.770276,
+            "combine_ms": 0.061958,
+            "verify_ms": 0.5635
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.334625,
+            "keygen_per_party_ms": 0.3334140625,
+            "rounds": {
+              "Sign1": 21.041755,
+              "Sign2 preprocess": 75.04832,
+              "Sign2 online": 7.792586
+            },
+            "signing_ms": 103.882661,
+            "online_ms": 7.792586,
+            "combine_ms": 0.065709,
+            "verify_ms": 1.667709
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 7.01975,
+            "keygen_per_party_ms": 0.438734375,
+            "rounds": {
+              "Sign1": 21.064557,
+              "Sign2 preprocess": 75.035489,
+              "Sign2 online": 7.798779
+            },
+            "signing_ms": 103.898825,
+            "online_ms": 7.798779,
+            "combine_ms": 0.06275,
+            "verify_ms": 0.567667
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.631958,
+            "keygen_per_party_ms": 0.351997375,
+            "rounds": {
+              "Sign1": 21.086841,
+              "Sign2 preprocess": 75.502747,
+              "Sign2 online": 7.678729
+            },
+            "signing_ms": 104.268317,
+            "online_ms": 7.678729,
+            "combine_ms": 0.063125,
+            "verify_ms": 0.570709
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.563916,
+            "keygen_per_party_ms": 0.34774475,
+            "rounds": {
+              "Sign1": 21.084341,
+              "Sign2 preprocess": 76.060341,
+              "Sign2 online": 7.65944
+            },
+            "signing_ms": 104.80412199999999,
+            "online_ms": 7.65944,
+            "combine_ms": 0.063333,
+            "verify_ms": 0.57025
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.319917,
+            "keygen_per_party_ms": 0.3324948125,
+            "rounds": {
+              "Sign1": 21.109555,
+              "Sign2 preprocess": 75.779737,
+              "Sign2 online": 7.874974
+            },
+            "signing_ms": 104.76426599999999,
+            "online_ms": 7.874974,
+            "combine_ms": 0.062125,
+            "verify_ms": 0.570708
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.641417,
+            "keygen_per_party_ms": 0.3525885625,
+            "rounds": {
+              "Sign1": 21.108133,
+              "Sign2 preprocess": 75.462768,
+              "Sign2 online": 7.774596
+            },
+            "signing_ms": 104.345497,
+            "online_ms": 7.774596,
+            "combine_ms": 0.063375,
+            "verify_ms": 0.565042
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.540042,
+            "keygen_per_party_ms": 0.346252625,
+            "rounds": {
+              "Sign1": 21.055151,
+              "Sign2 preprocess": 76.87588,
+              "Sign2 online": 7.758479
+            },
+            "signing_ms": 105.68951,
+            "online_ms": 7.758479,
+            "combine_ms": 0.061167,
+            "verify_ms": 0.594459
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.5385,
+            "keygen_per_party_ms": 0.34615625,
+            "rounds": {
+              "Sign1": 21.096458,
+              "Sign2 preprocess": 75.465203,
+              "Sign2 online": 7.780586
+            },
+            "signing_ms": 104.342247,
+            "online_ms": 7.780586,
+            "combine_ms": 0.079458,
+            "verify_ms": 0.565542
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.598958,
+            "keygen_per_party_ms": 0.349934875,
+            "rounds": {
+              "Sign1": 21.029287,
+              "Sign2 preprocess": 75.850667,
+              "Sign2 online": 7.864167
+            },
+            "signing_ms": 104.744121,
+            "online_ms": 7.864167,
+            "combine_ms": 0.063666,
+            "verify_ms": 0.565542
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.328292,
+            "keygen_per_party_ms": 0.33301825,
+            "rounds": {
+              "Sign1": 21.115229,
+              "Sign2 preprocess": 76.341451,
+              "Sign2 online": 7.635648
+            },
+            "signing_ms": 105.09232800000001,
+            "online_ms": 7.635648,
+            "combine_ms": 0.062625,
+            "verify_ms": 0.566292
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.552666,
+            "keygen_per_party_ms": 0.347041625,
+            "rounds": {
+              "Sign1": 21.125443,
+              "Sign2 preprocess": 75.805352,
+              "Sign2 online": 7.733013
+            },
+            "signing_ms": 104.663808,
+            "online_ms": 7.733013,
+            "combine_ms": 0.061875,
+            "verify_ms": 0.587916
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.58825,
+            "keygen_per_party_ms": 0.349265625,
+            "rounds": {
+              "Sign1": 21.069891,
+              "Sign2 preprocess": 75.410849,
+              "Sign2 online": 7.826948
+            },
+            "signing_ms": 104.307688,
+            "online_ms": 7.826948,
+            "combine_ms": 0.095708,
+            "verify_ms": 0.596625
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.365959,
+            "keygen_per_party_ms": 0.3353724375,
+            "rounds": {
+              "Sign1": 21.138726,
+              "Sign2 preprocess": 74.654706,
+              "Sign2 online": 7.900529
+            },
+            "signing_ms": 103.693961,
+            "online_ms": 7.900529,
+            "combine_ms": 0.06775,
+            "verify_ms": 0.5925
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.436417,
+            "keygen_per_party_ms": 0.3397760625,
+            "rounds": {
+              "Sign1": 21.17219,
+              "Sign2 preprocess": 74.809398,
+              "Sign2 online": 7.810401
+            },
+            "signing_ms": 103.791989,
+            "online_ms": 7.810401,
+            "combine_ms": 0.063125,
+            "verify_ms": 0.574
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.469709,
+            "keygen_per_party_ms": 0.3418568125,
+            "rounds": {
+              "Sign1": 21.150042,
+              "Sign2 preprocess": 75.042055,
+              "Sign2 online": 7.838674
+            },
+            "signing_ms": 104.030771,
+            "online_ms": 7.838674,
+            "combine_ms": 0.065042,
+            "verify_ms": 0.563708
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.386667,
+            "keygen_per_party_ms": 0.3366666875,
+            "rounds": {
+              "Sign1": 21.143172,
+              "Sign2 preprocess": 75.024818,
+              "Sign2 online": 7.866378
+            },
+            "signing_ms": 104.034368,
+            "online_ms": 7.866378,
+            "combine_ms": 0.063125,
+            "verify_ms": 0.831792
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 7.44325,
+            "keygen_per_party_ms": 0.465203125,
+            "rounds": {
+              "Sign1": 21.081948,
+              "Sign2 preprocess": 76.928688,
+              "Sign2 online": 7.742156
+            },
+            "signing_ms": 105.752792,
+            "online_ms": 7.742156,
+            "combine_ms": 0.063833,
+            "verify_ms": 0.595458
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.8815,
+            "keygen_per_party_ms": 0.36759375,
+            "rounds": {
+              "Sign1": 21.244383,
+              "Sign2 preprocess": 75.517099,
+              "Sign2 online": 7.989654
+            },
+            "signing_ms": 104.751136,
+            "online_ms": 7.989654,
+            "combine_ms": 0.064583,
+            "verify_ms": 0.563875
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 8.193125,
+            "keygen_per_party_ms": 0.5120703125,
+            "rounds": {
+              "Sign1": 21.055544,
+              "Sign2 preprocess": 75.040138,
+              "Sign2 online": 7.893094
+            },
+            "signing_ms": 103.988776,
+            "online_ms": 7.893094,
+            "combine_ms": 0.063584,
+            "verify_ms": 0.5745
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.652208,
+            "keygen_per_party_ms": 0.353263,
+            "rounds": {
+              "Sign1": 21.078417,
+              "Sign2 preprocess": 75.646745,
+              "Sign2 online": 7.639573
+            },
+            "signing_ms": 104.364735,
+            "online_ms": 7.639573,
+            "combine_ms": 0.151542,
+            "verify_ms": 3.15225
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.471917,
+            "keygen_per_party_ms": 0.3419948125,
+            "rounds": {
+              "Sign1": 21.086612,
+              "Sign2 preprocess": 75.961185,
+              "Sign2 online": 7.766823
+            },
+            "signing_ms": 104.81462,
+            "online_ms": 7.766823,
+            "combine_ms": 0.062458,
+            "verify_ms": 0.565125
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.355041,
+            "keygen_per_party_ms": 0.3346900625,
+            "rounds": {
+              "Sign1": 21.110141,
+              "Sign2 preprocess": 75.717365,
+              "Sign2 online": 7.74688
+            },
+            "signing_ms": 104.574386,
+            "online_ms": 7.74688,
+            "combine_ms": 0.061792,
+            "verify_ms": 0.580458
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.414584,
+            "keygen_per_party_ms": 0.3384115,
+            "rounds": {
+              "Sign1": 21.074081,
+              "Sign2 preprocess": 75.564008,
+              "Sign2 online": 7.776182
+            },
+            "signing_ms": 104.414271,
+            "online_ms": 7.776182,
+            "combine_ms": 0.065,
+            "verify_ms": 0.564583
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.328875,
+            "keygen_per_party_ms": 0.3330546875,
+            "rounds": {
+              "Sign1": 21.077294,
+              "Sign2 preprocess": 75.287161,
+              "Sign2 online": 7.848399
+            },
+            "signing_ms": 104.212854,
+            "online_ms": 7.848399,
+            "combine_ms": 0.087833,
+            "verify_ms": 0.560375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.319583,
+            "keygen_per_party_ms": 0.3324739375,
+            "rounds": {
+              "Sign1": 21.04044,
+              "Sign2 preprocess": 75.905235,
+              "Sign2 online": 7.888977
+            },
+            "signing_ms": 104.834652,
+            "online_ms": 7.888977,
+            "combine_ms": 0.062541,
+            "verify_ms": 0.568375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.4035,
+            "keygen_per_party_ms": 0.33771875,
+            "rounds": {
+              "Sign1": 21.050818,
+              "Sign2 preprocess": 75.167302,
+              "Sign2 online": 7.858844
+            },
+            "signing_ms": 104.076964,
+            "online_ms": 7.858844,
+            "combine_ms": 0.064708,
+            "verify_ms": 0.808375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 6.802917,
+            "keygen_per_party_ms": 0.4251823125,
+            "rounds": {
+              "Sign1": 21.043135,
+              "Sign2 preprocess": 75.685471,
+              "Sign2 online": 7.76599
+            },
+            "signing_ms": 104.494596,
+            "online_ms": 7.76599,
+            "combine_ms": 0.0645,
+            "verify_ms": 0.582708
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 8.085042,
+            "keygen_per_party_ms": 0.505315125,
+            "rounds": {
+              "Sign1": 21.121792,
+              "Sign2 preprocess": 75.636164,
+              "Sign2 online": 7.814521
+            },
+            "signing_ms": 104.57247699999999,
+            "online_ms": 7.814521,
+            "combine_ms": 0.062459,
+            "verify_ms": 0.783834
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 8.2085,
+            "keygen_per_party_ms": 0.51303125,
+            "rounds": {
+              "Sign1": 21.063852,
+              "Sign2 preprocess": 75.335651,
+              "Sign2 online": 7.768713
+            },
+            "signing_ms": 104.168216,
+            "online_ms": 7.768713,
+            "combine_ms": 0.062666,
+            "verify_ms": 0.576083
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.637583,
+            "keygen_per_party_ms": 0.3523489375,
+            "rounds": {
+              "Sign1": 21.131677,
+              "Sign2 preprocess": 75.326229,
+              "Sign2 online": 7.713854
+            },
+            "signing_ms": 104.17175999999999,
+            "online_ms": 7.713854,
+            "combine_ms": 0.060875,
+            "verify_ms": 0.57325
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.362667,
+            "keygen_per_party_ms": 0.3351666875,
+            "rounds": {
+              "Sign1": 21.060768,
+              "Sign2 preprocess": 75.337805,
+              "Sign2 online": 7.751891
+            },
+            "signing_ms": 104.150464,
+            "online_ms": 7.751891,
+            "combine_ms": 0.060083,
+            "verify_ms": 0.596
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.538792,
+            "keygen_per_party_ms": 0.3461745,
+            "rounds": {
+              "Sign1": 21.07913,
+              "Sign2 preprocess": 75.970841,
+              "Sign2 online": 7.760154
+            },
+            "signing_ms": 104.810125,
+            "online_ms": 7.760154,
+            "combine_ms": 0.062959,
+            "verify_ms": 0.574125
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.555166,
+            "keygen_per_party_ms": 0.347197875,
+            "rounds": {
+              "Sign1": 21.05369,
+              "Sign2 preprocess": 75.339378,
+              "Sign2 online": 7.909573
+            },
+            "signing_ms": 104.302641,
+            "online_ms": 7.909573,
+            "combine_ms": 0.062542,
+            "verify_ms": 0.56425
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.610833,
+            "keygen_per_party_ms": 0.3506770625,
+            "rounds": {
+              "Sign1": 21.084596,
+              "Sign2 preprocess": 76.0607,
+              "Sign2 online": 7.682206
+            },
+            "signing_ms": 104.827502,
+            "online_ms": 7.682206,
+            "combine_ms": 0.064041,
+            "verify_ms": 0.590792
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.646125,
+            "keygen_per_party_ms": 0.3528828125,
+            "rounds": {
+              "Sign1": 21.054357,
+              "Sign2 preprocess": 76.117086,
+              "Sign2 online": 7.854521
+            },
+            "signing_ms": 105.025964,
+            "online_ms": 7.854521,
+            "combine_ms": 0.070708,
+            "verify_ms": 0.580625
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.595042,
+            "keygen_per_party_ms": 0.349690125,
+            "rounds": {
+              "Sign1": 21.105781,
+              "Sign2 preprocess": 75.452831,
+              "Sign2 online": 7.818008
+            },
+            "signing_ms": 104.37662,
+            "online_ms": 7.818008,
+            "combine_ms": 0.063292,
+            "verify_ms": 0.818958
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 8.116458,
+            "keygen_per_party_ms": 0.507278625,
+            "rounds": {
+              "Sign1": 21.040687,
+              "Sign2 preprocess": 76.350745,
+              "Sign2 online": 7.809375
+            },
+            "signing_ms": 105.200807,
+            "online_ms": 7.809375,
+            "combine_ms": 0.059958,
+            "verify_ms": 0.612208
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 5.310416,
+            "keygen_per_party_ms": 0.331901,
+            "rounds": {
+              "Sign1": 21.22863,
+              "Sign2 preprocess": 75.818474,
+              "Sign2 online": 7.666831
+            },
+            "signing_ms": 104.71393499999999,
+            "online_ms": 7.666831,
+            "combine_ms": 0.064209,
+            "verify_ms": 0.576209
+          }
+        }
+      ]
+    },
+    {
+      "impl": "ringtail",
+      "n": 64,
+      "kept": 20,
+      "attempted": 20,
+      "loadavg_before": [
+        2.02490234375,
+        1.9189453125,
+        1.87353515625
+      ],
+      "seconds": 361.1,
+      "aggregate": {
+        "keygen_ms": 17.0040605,
+        "keygen_per_party_ms": 0.2656884453125,
+        "signing_ms": 268.17804875,
+        "online_ms": 28.08769795,
+        "combine_ms": 0.1340563,
+        "verify_ms": 0.6789875999999999,
+        "rounds": {
+          "Sign1": 68.182723,
+          "Sign2 preprocess": 171.9076278,
+          "Sign2 online": 28.08769795
+        },
+        "signing_range_ms": [
+          258.084334,
+          272.380268
+        ]
+      },
+      "records": [
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.882541,
+            "keygen_per_party_ms": 0.263789703125,
+            "rounds": {
+              "Sign1": 68.063514,
+              "Sign2 preprocess": 166.186874,
+              "Sign2 online": 28.538761
+            },
+            "signing_ms": 262.789149,
+            "online_ms": 28.538761,
+            "combine_ms": 0.150541,
+            "verify_ms": 0.588833
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.674667,
+            "keygen_per_party_ms": 0.260541671875,
+            "rounds": {
+              "Sign1": 68.168169,
+              "Sign2 preprocess": 174.848545,
+              "Sign2 online": 27.651601
+            },
+            "signing_ms": 270.668315,
+            "online_ms": 27.651601,
+            "combine_ms": 0.12575,
+            "verify_ms": 0.586542
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.919792,
+            "keygen_per_party_ms": 0.26437175,
+            "rounds": {
+              "Sign1": 68.214031,
+              "Sign2 preprocess": 163.041626,
+              "Sign2 online": 29.114487
+            },
+            "signing_ms": 260.37014400000004,
+            "online_ms": 29.114487,
+            "combine_ms": 0.143375,
+            "verify_ms": 0.785291
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 17.43375,
+            "keygen_per_party_ms": 0.27240234375,
+            "rounds": {
+              "Sign1": 68.193167,
+              "Sign2 preprocess": 160.848628,
+              "Sign2 online": 29.486854
+            },
+            "signing_ms": 258.528649,
+            "online_ms": 29.486854,
+            "combine_ms": 0.176584,
+            "verify_ms": 0.595209
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.530959,
+            "keygen_per_party_ms": 0.258296234375,
+            "rounds": {
+              "Sign1": 68.153847,
+              "Sign2 preprocess": 174.917456,
+              "Sign2 online": 27.714304
+            },
+            "signing_ms": 270.78560699999997,
+            "online_ms": 27.714304,
+            "combine_ms": 0.117959,
+            "verify_ms": 0.63775
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.849542,
+            "keygen_per_party_ms": 0.26327409375,
+            "rounds": {
+              "Sign1": 68.179409,
+              "Sign2 preprocess": 175.031573,
+              "Sign2 online": 27.690219
+            },
+            "signing_ms": 270.901201,
+            "online_ms": 27.690219,
+            "combine_ms": 0.123958,
+            "verify_ms": 0.586583
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.748833,
+            "keygen_per_party_ms": 0.261700515625,
+            "rounds": {
+              "Sign1": 68.15445,
+              "Sign2 preprocess": 175.173181,
+              "Sign2 online": 27.701418
+            },
+            "signing_ms": 271.029049,
+            "online_ms": 27.701418,
+            "combine_ms": 0.123084,
+            "verify_ms": 0.588375
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.90475,
+            "keygen_per_party_ms": 0.26413671875,
+            "rounds": {
+              "Sign1": 68.254981,
+              "Sign2 preprocess": 174.90626,
+              "Sign2 online": 27.694291
+            },
+            "signing_ms": 270.855532,
+            "online_ms": 27.694291,
+            "combine_ms": 0.117167,
+            "verify_ms": 0.586459
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.838292,
+            "keygen_per_party_ms": 0.2630983125,
+            "rounds": {
+              "Sign1": 68.342661,
+              "Sign2 preprocess": 175.230019,
+              "Sign2 online": 27.672656
+            },
+            "signing_ms": 271.245336,
+            "online_ms": 27.672656,
+            "combine_ms": 0.124875,
+            "verify_ms": 0.590292
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 17.508625,
+            "keygen_per_party_ms": 0.273572265625,
+            "rounds": {
+              "Sign1": 68.090508,
+              "Sign2 preprocess": 160.386085,
+              "Sign2 online": 29.607741
+            },
+            "signing_ms": 258.084334,
+            "online_ms": 29.607741,
+            "combine_ms": 0.19825,
+            "verify_ms": 1.432709
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 17.599125,
+            "keygen_per_party_ms": 0.274986328125,
+            "rounds": {
+              "Sign1": 68.104561,
+              "Sign2 preprocess": 175.111564,
+              "Sign2 online": 27.684902
+            },
+            "signing_ms": 270.901027,
+            "online_ms": 27.684902,
+            "combine_ms": 0.119708,
+            "verify_ms": 0.591416
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.904875,
+            "keygen_per_party_ms": 0.264138671875,
+            "rounds": {
+              "Sign1": 68.097473,
+              "Sign2 preprocess": 175.320105,
+              "Sign2 online": 27.68391
+            },
+            "signing_ms": 271.101488,
+            "online_ms": 27.68391,
+            "combine_ms": 0.122042,
+            "verify_ms": 0.585709
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.898167,
+            "keygen_per_party_ms": 0.264033859375,
+            "rounds": {
+              "Sign1": 68.162117,
+              "Sign2 preprocess": 161.11575,
+              "Sign2 online": 29.437442
+            },
+            "signing_ms": 258.715309,
+            "online_ms": 29.437442,
+            "combine_ms": 0.131708,
+            "verify_ms": 0.595166
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.78175,
+            "keygen_per_party_ms": 0.26221484375,
+            "rounds": {
+              "Sign1": 68.228745,
+              "Sign2 preprocess": 175.076784,
+              "Sign2 online": 27.726755
+            },
+            "signing_ms": 271.032284,
+            "online_ms": 27.726755,
+            "combine_ms": 0.118791,
+            "verify_ms": 0.578333
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.806416,
+            "keygen_per_party_ms": 0.26260025,
+            "rounds": {
+              "Sign1": 68.205216,
+              "Sign2 preprocess": 175.357094,
+              "Sign2 online": 27.680639
+            },
+            "signing_ms": 271.24294899999995,
+            "online_ms": 27.680639,
+            "combine_ms": 0.121625,
+            "verify_ms": 0.590209
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 17.023792,
+            "keygen_per_party_ms": 0.26599675,
+            "rounds": {
+              "Sign1": 68.09224,
+              "Sign2 preprocess": 173.90862,
+              "Sign2 online": 27.944801
+            },
+            "signing_ms": 269.94566100000003,
+            "online_ms": 27.944801,
+            "combine_ms": 0.183208,
+            "verify_ms": 1.308125
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 17.65875,
+            "keygen_per_party_ms": 0.27591796875,
+            "rounds": {
+              "Sign1": 68.244805,
+              "Sign2 preprocess": 175.37118,
+              "Sign2 online": 27.700477
+            },
+            "signing_ms": 271.316462,
+            "online_ms": 27.700477,
+            "combine_ms": 0.117209,
+            "verify_ms": 0.584334
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.806125,
+            "keygen_per_party_ms": 0.262595703125,
+            "rounds": {
+              "Sign1": 68.221358,
+              "Sign2 preprocess": 174.874288,
+              "Sign2 online": 27.673131
+            },
+            "signing_ms": 270.768777,
+            "online_ms": 27.673131,
+            "combine_ms": 0.124542,
+            "verify_ms": 0.593417
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 17.435209,
+            "keygen_per_party_ms": 0.272425140625,
+            "rounds": {
+              "Sign1": 68.217829,
+              "Sign2 preprocess": 175.01832,
+              "Sign2 online": 27.663285
+            },
+            "signing_ms": 270.899434,
+            "online_ms": 27.663285,
+            "combine_ms": 0.121709,
+            "verify_ms": 0.587625
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 16.87525,
+            "keygen_per_party_ms": 0.26367578125,
+            "rounds": {
+              "Sign1": 68.265379,
+              "Sign2 preprocess": 176.428604,
+              "Sign2 online": 27.686285
+            },
+            "signing_ms": 272.380268,
+            "online_ms": 27.686285,
+            "combine_ms": 0.119041,
+            "verify_ms": 0.587375
+          }
+        }
+      ]
+    },
+    {
+      "impl": "ringtail",
+      "n": 256,
+      "kept": 4,
+      "attempted": 4,
+      "loadavg_before": [
+        1.89453125,
+        1.9287109375,
+        1.89697265625
+      ],
+      "seconds": 958.7,
+      "aggregate": {
+        "keygen_ms": 70.32967675,
+        "keygen_per_party_ms": 0.2747252998046875,
+        "signing_ms": 935.58614225,
+        "online_ms": 110.23870325,
+        "combine_ms": 0.30154175,
+        "verify_ms": 0.6117395,
+        "rounds": {
+          "Sign1": 261.542706,
+          "Sign2 preprocess": 563.8047329999999,
+          "Sign2 online": 110.23870325
+        },
+        "signing_range_ms": [
+          933.180679,
+          938.945717
+        ]
+      },
+      "records": [
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 73.1005,
+            "keygen_per_party_ms": 0.285548828125,
+            "rounds": {
+              "Sign1": 260.385845,
+              "Sign2 preprocess": 562.706404,
+              "Sign2 online": 110.08843
+            },
+            "signing_ms": 933.180679,
+            "online_ms": 110.08843,
+            "combine_ms": 0.307958,
+            "verify_ms": 0.620833
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 67.749875,
+            "keygen_per_party_ms": 0.26464794921875,
+            "rounds": {
+              "Sign1": 261.304155,
+              "Sign2 preprocess": 561.841204,
+              "Sign2 online": 110.04546
+            },
+            "signing_ms": 933.1908189999999,
+            "online_ms": 110.04546,
+            "combine_ms": 0.298917,
+            "verify_ms": 0.59425
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 69.978291,
+            "keygen_per_party_ms": 0.27335269921875,
+            "rounds": {
+              "Sign1": 262.123105,
+              "Sign2 preprocess": 564.496463,
+              "Sign2 online": 110.407786
+            },
+            "signing_ms": 937.027354,
+            "online_ms": 110.407786,
+            "combine_ms": 0.298542,
+            "verify_ms": 0.617209
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 70.490041,
+            "keygen_per_party_ms": 0.27535172265625,
+            "rounds": {
+              "Sign1": 262.357719,
+              "Sign2 preprocess": 566.174861,
+              "Sign2 online": 110.413137
+            },
+            "signing_ms": 938.945717,
+            "online_ms": 110.413137,
+            "combine_ms": 0.30075,
+            "verify_ms": 0.614666
+          }
+        }
+      ]
+    },
+    {
+      "impl": "ringtail",
+      "n": 1024,
+      "kept": 2,
+      "attempted": 2,
+      "loadavg_before": [
+        2.0224609375,
+        1.9501953125,
+        1.9169921875
+      ],
+      "seconds": 7449.4,
+      "aggregate": {
+        "keygen_ms": 434.324438,
+        "keygen_per_party_ms": 0.424144958984375,
+        "signing_ms": 3636.6792855000003,
+        "online_ms": 435.6220895,
+        "combine_ms": 1.6785204999999999,
+        "verify_ms": 0.6216875,
+        "rounds": {
+          "Sign1": 1068.716492,
+          "Sign2 preprocess": 2132.340704,
+          "Sign2 online": 435.6220895
+        },
+        "signing_range_ms": [
+          3629.9475610000004,
+          3643.41101
+        ]
+      },
+      "records": [
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 406.840459,
+            "keygen_per_party_ms": 0.3973051357421875,
+            "rounds": {
+              "Sign1": 1065.550167,
+              "Sign2 preprocess": 2128.592524,
+              "Sign2 online": 435.80487
+            },
+            "signing_ms": 3629.9475610000004,
+            "online_ms": 435.80487,
+            "combine_ms": 1.287291,
+            "verify_ms": 0.597875
+          }
+        },
+        {
+          "ok": true,
+          "metrics": {
+            "keygen_ms": 461.808417,
+            "keygen_per_party_ms": 0.4509847822265625,
+            "rounds": {
+              "Sign1": 1071.882817,
+              "Sign2 preprocess": 2136.088884,
+              "Sign2 online": 435.439309
+            },
+            "signing_ms": 3643.41101,
+            "online_ms": 435.439309,
+            "combine_ms": 2.06975,
+            "verify_ms": 0.6455
+          }
+        }
+      ]
+    }
+  ]
+}

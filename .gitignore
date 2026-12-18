@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+c/build/
+.vscode/
+bench-compare/third_party/
+bench-compare/patches/
+bench-compare/.tools/
+*.log
+.tools/
+license-audit/
+# Benchmark runs: commit each run's summary.md, results.json, environment and
+# tables; keep the per-process outputs under raw/ local.
+benchmark-results/**/raw/

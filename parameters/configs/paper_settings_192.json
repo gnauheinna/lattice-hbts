@@ -1,0 +1,91 @@
+{
+  "description": "Paper-model study at kappa = 192, d = 256, for L-HBTSopt (same model as paper_settings.json). The 'runtime' profile bounds every hash-query count by the adversary's running time, so its maximum is 2^192; the 'literature' profile fixes Q_H = 2^60. Correctness failure is at most 2^-192, as in the security level; pairwise seeds have 2 kappa bits.",
+  "kappa": 192,
+  "correctness_bits": 192,
+  "kappa_cor": {
+    "lhbts_opt": 194
+  },
+  "d": 256,
+  "log_Q_1": 60,
+  "log_Q_2": 60,
+  "N": [
+    4,
+    16,
+    64,
+    256,
+    1024
+  ],
+  "schemes": [
+    "lhbts_opt"
+  ],
+  "losses": [
+    "no_loss",
+    "with_loss"
+  ],
+  "query_profiles": {
+    "literature": 60,
+    "runtime": 192
+  },
+  "alpha": {
+    "no_loss": [
+      2
+    ],
+    "with_loss": [
+      2,
+      4,
+      16,
+      64,
+      256
+    ]
+  },
+  "secret_sd": [
+    1,
+    2,
+    4
+  ],
+  "n": {
+    "no_loss": [
+      1,
+      48
+    ],
+    "with_loss": [
+      1,
+      96
+    ]
+  },
+  "m": {
+    "no_loss": [
+      1,
+      48
+    ],
+    "with_loss": [
+      1,
+      96
+    ]
+  },
+  "log_q": [
+    20,
+    160
+  ],
+  "keep": 200,
+  "max_attempts": 25,
+  "screen_attacks": [
+    "usvp",
+    "dual",
+    "sis",
+    "sis_fork"
+  ],
+  "full_attacks": [
+    "usvp",
+    "bdd",
+    "bdd_hybrid",
+    "bdd_mitm_hybrid",
+    "dual",
+    "dual_hybrid",
+    "sis",
+    "sis_fork"
+  ],
+  "timeout": 900,
+  "jobs": 6,
+  "worker_timeout": 43200
+}

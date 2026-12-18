@@ -1,0 +1,272 @@
+[
+  {
+    "name": "A",
+    "d": 256,
+    "n": 15,
+    "m": 19,
+    "q": 4398046504961,
+    "gamma_c": 37,
+    "nu_1": 23,
+    "nu_2": 30,
+    "log_Q_Hb": 40,
+    "log_Q_2": 32,
+    "log_Q_1": 40,
+    "N": 32,
+    "policy": "r2",
+    "alpha": 17,
+    "log_eta_inv": 160,
+    "proof_model": "ordinary_msis_fork_v1",
+    "secret_distribution": "CBD2",
+    "error_distribution": "CBD2",
+    "width_convention": "standard_deviation",
+    "challenge_rule": "full_fixed_weight",
+    "study_version": "october-2026-ordinary-fork",
+    "requirements": {
+      "security_bits": 128,
+      "correctness_bits": 128,
+      "collision_bits": 160,
+      "chal_entropy_bits": 128,
+      "require_ntt": true
+    },
+    "attack_policy": {
+      "attacks": [
+        "usvp",
+        "bdd",
+        "bdd_hybrid",
+        "bdd_mitm_hybrid",
+        "dual",
+        "dual_hybrid",
+        "arora-gb",
+        "bkw",
+        "sis"
+      ],
+      "timeout": 120
+    },
+    "search_ranges": {
+      "nu_1": [
+        23,
+        24
+      ],
+      "nu_2": [
+        30,
+        31
+      ]
+    }
+  },
+  {
+    "name": "B",
+    "d": 256,
+    "n": 16,
+    "m": 18,
+    "q": 274877905921,
+    "gamma_c": 37,
+    "nu_1": 21,
+    "nu_2": 29,
+    "log_Q_Hb": 40,
+    "log_Q_2": 32,
+    "log_Q_1": 40,
+    "N": 32,
+    "policy": "r2",
+    "alpha": 17,
+    "log_eta_inv": 160,
+    "proof_model": "ordinary_msis_fork_v1",
+    "secret_distribution": "CBD2",
+    "error_distribution": "CBD2",
+    "width_convention": "standard_deviation",
+    "challenge_rule": "full_fixed_weight",
+    "study_version": "october-2026-ordinary-fork",
+    "requirements": {
+      "security_bits": 128,
+      "correctness_bits": 128,
+      "collision_bits": 160,
+      "chal_entropy_bits": 128,
+      "require_ntt": true
+    },
+    "attack_policy": {
+      "attacks": [
+        "usvp",
+        "bdd",
+        "bdd_hybrid",
+        "bdd_mitm_hybrid",
+        "dual",
+        "dual_hybrid",
+        "arora-gb",
+        "bkw",
+        "sis"
+      ],
+      "timeout": 120
+    },
+    "search_ranges": {
+      "nu_1": [
+        21,
+        22
+      ],
+      "nu_2": [
+        29,
+        30
+      ]
+    }
+  },
+  {
+    "name": "C",
+    "d": 256,
+    "n": 17,
+    "m": 16,
+    "q": 17592186037249,
+    "gamma_c": 34,
+    "nu_1": 28,
+    "nu_2": 35,
+    "log_Q_Hb": 40,
+    "log_Q_2": 32,
+    "log_Q_1": 40,
+    "N": 32,
+    "policy": "factor2",
+    "alpha": 310,
+    "log_eta_inv": 160,
+    "proof_model": "ordinary_msis_fork_v1",
+    "secret_distribution": "CBD2",
+    "error_distribution": "CBD2",
+    "width_convention": "standard_deviation",
+    "challenge_rule": "full_fixed_weight",
+    "study_version": "october-2026-ordinary-fork",
+    "requirements": {
+      "security_bits": 128,
+      "correctness_bits": 128,
+      "collision_bits": 160,
+      "chal_entropy_bits": 128,
+      "require_ntt": true
+    },
+    "attack_policy": {
+      "attacks": [
+        "usvp",
+        "bdd",
+        "bdd_hybrid",
+        "bdd_mitm_hybrid",
+        "dual",
+        "dual_hybrid",
+        "arora-gb",
+        "bkw",
+        "sis"
+      ],
+      "timeout": 120
+    },
+    "search_ranges": {
+      "nu_1": [
+        28,
+        29
+      ],
+      "nu_2": [
+        35,
+        36
+      ]
+    }
+  },
+  {
+    "name": "D",
+    "d": 256,
+    "n": 24,
+    "m": 19,
+    "q": 1152921504606844417,
+    "gamma_c": 44,
+    "nu_1": 36,
+    "nu_2": 48,
+    "log_Q_Hb": 64,
+    "log_Q_2": 60,
+    "log_Q_1": 64,
+    "N": 1024,
+    "policy": "r2",
+    "alpha": 15,
+    "log_eta_inv": 160,
+    "proof_model": "ordinary_msis_fork_v1",
+    "secret_distribution": "CBD2",
+    "error_distribution": "CBD2",
+    "width_convention": "standard_deviation",
+    "challenge_rule": "full_fixed_weight",
+    "study_version": "october-2026-ordinary-fork",
+    "requirements": {
+      "security_bits": 128,
+      "correctness_bits": 128,
+      "collision_bits": 160,
+      "chal_entropy_bits": 128,
+      "require_ntt": true
+    },
+    "attack_policy": {
+      "attacks": [
+        "usvp",
+        "bdd",
+        "bdd_hybrid",
+        "bdd_mitm_hybrid",
+        "dual",
+        "dual_hybrid",
+        "arora-gb",
+        "bkw",
+        "sis"
+      ],
+      "timeout": 120
+    },
+    "search_ranges": {
+      "nu_1": [
+        36,
+        37
+      ],
+      "nu_2": [
+        48,
+        49
+      ]
+    }
+  },
+  {
+    "name": "E",
+    "d": 256,
+    "n": 26,
+    "m": 18,
+    "q": 1152921504606844417,
+    "gamma_c": 41,
+    "nu_1": 40,
+    "nu_2": 52,
+    "log_Q_Hb": 64,
+    "log_Q_2": 60,
+    "log_Q_1": 64,
+    "N": 1024,
+    "policy": "factor2",
+    "alpha": 267,
+    "log_eta_inv": 160,
+    "proof_model": "ordinary_msis_fork_v1",
+    "secret_distribution": "CBD2",
+    "error_distribution": "CBD2",
+    "width_convention": "standard_deviation",
+    "challenge_rule": "full_fixed_weight",
+    "study_version": "october-2026-ordinary-fork",
+    "requirements": {
+      "security_bits": 128,
+      "correctness_bits": 128,
+      "collision_bits": 160,
+      "chal_entropy_bits": 128,
+      "require_ntt": true
+    },
+    "attack_policy": {
+      "attacks": [
+        "usvp",
+        "bdd",
+        "bdd_hybrid",
+        "bdd_mitm_hybrid",
+        "dual",
+        "dual_hybrid",
+        "arora-gb",
+        "bkw",
+        "sis"
+      ],
+      "timeout": 120
+    },
+    "search_ranges": {
+      "nu_1": [
+        40,
+        41
+      ],
+      "nu_2": [
+        52,
+        53
+      ]
+    }
+  }
+]
