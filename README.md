@@ -121,8 +121,6 @@ report only the timings the paper uses.
 
 ## Authors and AI use
 
-This project is by Annie Huang and [champrch](https://github.com/champrch).
-
 The code was generated with AI under the authors' direction:
 
 - The Python reference (`lhbts/`), the C core (`c/`), the benchmark
