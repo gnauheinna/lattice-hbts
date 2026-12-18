@@ -15,19 +15,16 @@ written to be read and checked, not to be fast:
   is checked and benchmarked (`c/gen_vectors.py`); the C core reproduces its
   outputs byte for byte.
 
-It implements two constructions:
-
-- **L-HBTSopt** (`optimized=True`, the `opt` rows): the paper's L-HBTS, with
-  three rounding steps (first-round commitments by `nu1`, the aggregate by
-  `nu2`, the public key by `nu_pk`), the omitted response block, a separate
-  variance for the last nonce block, and a reconstruction hint.
-- **L-HBTS** (`optimized=False`, the `base` rows): an earlier variant without
-  bit dropping, which the paper no longer uses.
+It implements the paper's L-HBTS, with three rounding steps (first-round
+commitments by `nu1`, the aggregate by `nu2`, the public key by `nu_pk`), the
+omitted response block, a separate variance for the last nonce block, and a
+reconstruction hint.
 
 Figure, table and section numbers in the code and below are those of the
 current draft. Parameter names such as `paper-table3-prior-work-opt-N1024` keep
-an earlier draft's table numbers, because a name is part of the parameter
-identifier that domain-separates every hash.
+an earlier draft's table numbers and the `opt` suffix of an earlier version of
+the code, because a name is part of the parameter identifier that
+domain-separates every hash.
 
 It is a dependency-free **research implementation**, written for Python 3.9 or
 later. Python operations and the Gaussian sampler are variable-time. The `paper`
@@ -47,7 +44,7 @@ python3 -m lhbts demo
 python3 -m lhbts demo --profile exploratory --signers 1,3,8
 python3 -m lhbts benchmark --profile exploratory --iterations 5
 python3 -m lhbts demo --profile paper --parties 1024          # Table 6 row, Theorem 4.2 bounds
-python3 -m lhbts demo --profile paper --parties 1024 --losses --variant optimized  # Table 7 row
+python3 -m lhbts demo --profile paper --parties 1024 --losses  # Table 7 row
 python3 -m lhbts.benchmark_paper --output-dir benchmark-results  # sizes against Tables 6 and 7, as JSON
 ```
 
@@ -55,9 +52,8 @@ Running times come from the C core, not from this package: in pure Python, a
 single 1024-party session takes hours.
 
 The demo performs dealer key generation, both signing rounds, aggregation,
-verification, and signature/public-key serialization round trips for both
-variants. Reports contain actual encoded sizes and phase timings. To test one
-variant, use `--variant base` or `--variant optimized`. To exercise the independent
+verification, and signature/public-key serialization round trips. Reports
+contain actual encoded sizes and phase timings. To exercise the independent
 arithmetic backend, use `--backend schoolbook` instead of the automatic NTT.
 
 For repeatable experiments, explicitly supply a **test** seed:
@@ -74,7 +70,7 @@ secrets and nonces; deterministic sources are only for tests and benchmarks.
 ```python
 from lhbts import Scheme, toy_parameters
 
-scheme = Scheme(toy_parameters(parties=5, threshold=3), optimized=True)
+scheme = Scheme(toy_parameters(parties=5, threshold=3))
 pk, shares = scheme.keygen()
 selected = (1, 3, 5)
 signers = {i: scheme.signer(pk, shares[i - 1]) for i in selected}
@@ -125,26 +121,23 @@ exploratory modulus is convenient for the NTT; it does **not** make this an
 ML-DSA implementation.
 
 `lhbts/paper.py` holds the κ = 128 rows of Table 6 (both query-count settings,
-without reduction losses), and rows for L-HBTS, the earlier variant without bit
-dropping: `(n, m)`, `ceil(log q)`, `gamma_c`, `sigma_sk`, `alpha` and, for
-L-HBTSopt, `(nu1, nu2, nu_pk)`. Everything else is derived with the formulas
+without reduction losses): `(n, m)`, `ceil(log q)`, `gamma_c`, `sigma_sk`,
+`alpha` and `(nu1, nu2, nu_pk)`. Everything else is derived with the formulas
 of Table 2 and Section 6.2 rather than copied: `q` is the largest prime below
 `2**ceil(log q)` with `q = 1 mod 2d`, `B_c` follows equation (14) with
 `t = ln(Q_Hb Q_Hc / eta)` and `eta = 2**-128`, and each Gaussian is given by an
 integer variance `v` (width `sqrt(2*pi*v)`): `sigma_sk = k*sqrt(2*pi)` gives
 `v_sk = k**2` and `sigma_r' = sqrt(2*pi*alpha*Q2*gamma_c)` gives
-`v_r' = alpha*Q2*gamma_c` exactly, while `v_r = ceil(B_c**2 * alpha * Q2)`
-(L-HBTSopt) or `ceil(max(B_c**2, gamma_c) * alpha * Q2)` (L-HBTS), so the Table 2
-lower bounds hold and pi cancels. The verification bounds are those of
-Theorem 4.2 with `kappa_cor = kappa + 2 = 130` (Section 6.2; 129 for L-HBTS);
-the paper selected and sized its rows with these bounds. Select a
+`v_r' = alpha*Q2*gamma_c` exactly, while `v_r = ceil(B_c**2 * alpha * Q2)`, so
+the Table 2 lower bounds hold and pi cancels. The verification bounds are those
+of Theorem 4.2 with `kappa_cor = kappa + 2 = 130` (Section 6.2); the paper
+selected and sized its rows with these bounds. Select a
 row with `--profile paper --parties N [--setting running-time]`. The threshold does not
 affect any size; dealer key generation costs O(N·T) ring operations, so keep T
 small in Python.
 
 `lhbts/paper.py` also holds Table 7, the parameters **with reduction losses**,
-which exist for L-HBTSopt only, in both settings: add `--losses --variant
-optimized`. They are derived in the same way, except that the abort bound of
+in both settings: add `--losses`. They are derived in the same way, except that the abort bound of
 the security proof is `eta = 2**-(kappa + 2)` (the targets with reduction
 losses) instead of `2**-kappa`, so `t = ln(Q_max**2 * 2**130)`; `alpha` (16 for
 prior-work, 2 for running-time) is part of each row. This reproduces every
@@ -167,10 +160,9 @@ Gaussians are given by **variances**: positive integers written as decimal
 **strings**, for example `"667545"`. A variance `v` gives mass proportional to
 `exp(-x*x/(2*v))`, i.e. the manuscript's `exp(-pi*x*x/s**2)` with width
 `s = sqrt(2*pi*v)`. Integer variances keep the exact sampler within fixed-width
-arithmetic, which the C core relies on. `nonce2_variance`, `nu1`, `nu2`, and
-`nu_pk` apply only to the optimized construction; the base construction uses
-`nonce_variance` for every nonce block and publishes the unrounded `t`. Moduli must be odd primes below `2**64`,
-but arithmetic uses unbounded Python integers.
+arithmetic, which the C core relies on. `nonce2_variance` is the variance of
+the last nonce block; `nonce_variance` that of the others. Moduli must be odd
+primes below `2**64`, but arithmetic uses unbounded Python integers.
 
 `Parameters.bounds()` derives the verification bounds of Table 2 and Theorem 4.2:
 Gaussian tails `tau_2` and `tau_inf` of Lemma 2.7 with `t_cor = kappa_cor ln 2`
@@ -179,12 +171,11 @@ rounding errors `E_j = 2**nu_j - 1` including the public-key error
 `gamma_c*(2**nu_pk - 1)`, and a coefficientwise hint bound. Arithmetic is exact
 and rational (pi, square roots, and logarithms bounded above), and each
 bound is rounded up to an integer. An honest signature exceeds them with
-probability at most `2**-Ds + 2**-kappa_cor` (base) or `2**-Ds + 3*2**-kappa_cor`
-(optimized). `coarse_bounds=True` selects instead coarser cutoffs, which an
-earlier parameter search used (Lemma 2.7 (3), and the hint through the
-Euclidean bound); 9 of the 10 L-HBTSopt rows of Table 6 do not admit them,
-since their larger hint bound breaks the next condition. Optimized instantiation
-checks `q_nu2 >= 2*hint_bound + 3` (Theorem 4.2).
+probability at most `2**-Ds + 3*2**-kappa_cor`. `coarse_bounds=True` selects
+instead coarser cutoffs, which an earlier parameter search used (Lemma 2.7 (3),
+and the hint through the Euclidean bound); 9 of the 10 rows of Table 6 do not
+admit them, since their larger hint bound breaks the next condition.
+Instantiation checks `q_nu2 >= 2*hint_bound + 3` (Theorem 4.2).
 This checks correctness conditions only: selecting secure parameters still
 requires the proof's query budgets, Gaussian-width conditions, challenge
 entropy, and lattice-hardness estimates.
@@ -203,15 +194,14 @@ entropy, and lattice-hardness estimates.
 | Two signing rounds / Combine / Ver          | `Signer.sign1`, `Signer.sign2`, `Scheme.combine`, `Scheme.verify`                     |
 | Canonical rounding and centered norms       | `round_poly` and `centered`; integer arithmetic even at modular wraparound            |
 
-The optimized aggregate is reduced modulo q **before** the second rounding.
+The aggregate is reduced modulo q **before** the second rounding.
 Rounded values are canonical nonnegative representatives; all norm checks use
 centered representatives. The centered interval is `(-p/2,p/2]`, including the
 positive midpoint for even rounded moduli. The signature's internal ring blocks
 are canonical residues and its challenge is a signed weight-w polynomial.
 
-The optimized mask request omits the public key, as in Fig. 3; the base
-request, of the earlier variant, includes it. Both requests contain the message,
-sorted signer indices, and their exact first-round messages. Execution identifiers
+The mask request omits the public key, as in Fig. 3. It contains the message,
+the sorted signer indices, and their exact first-round messages. Execution identifiers
 are not hash inputs. Bad-seed/commitment-collision aborts belong to proof hybrids;
 they are **not** added to the real protocol.
 
@@ -229,7 +219,7 @@ and reproduces the samples from the same seed.
 
 Random oracles are instantiated with SHAKE256 under distinct `H_b`, `H_c`,
 `H_mask`, and `H_A` (the paper's `H_pp`) domains. Length framing prevents concatenation ambiguity. A 16-byte
-SHA-256 parameter/variant identifier separates configurations. Field elements are
+SHA-256 parameter identifier separates configurations. Field elements are
 sampled by rejection; challenge positions use partial Fisher–Yates and independent
 signs. These are concrete implementation choices where the paper specifies
 abstract random oracles, not interoperable formats from another scheme.
@@ -242,11 +232,11 @@ fixed-width little-endian bit packing with zero unused bits. Decoders reject
 wrong lengths, noncanonical coefficients, nonzero padding, and trailing data.
 
 Encodings follow the size accounting of Section 6.2. Public keys are the
-32-byte matrix seed followed by `t` (or `t_hat` modulo `q_nu_pk`). First-round
-messages use q or q_nu1; masked responses use q. A signature is the challenge,
+32-byte matrix seed followed by `t_hat` modulo `q_nu_pk`. First-round
+messages use q_nu1; masked responses use q. A signature is the challenge,
 ranked in the combinatorial number system with one sign bit per nonzero
 position (`ceil(log2 |ChalSet|)` bits), followed by the response blocks. Each
-Euclidean-bounded block (base `z`; optimized `z1` and `z2`) uses the cheaper, in
+Euclidean-bounded block (`z1` and `z2`) uses the cheaper, in
 the worst case allowed by its verification bound, of a Rice code and a
 fixed-width code; Rice blocks are zero-padded to that worst case, so signatures
 have a fixed length. The hint is fixed width over `[-beta_h, beta_h]`. Decoders
@@ -270,7 +260,7 @@ give header-free payload sizes in KiB. They should not be compared directly to
 optimized C or WAN latency without accounting for these differences.
 
 `python3 -m lhbts.benchmark_paper` runs an honest session for every row
-without reduction losses and every L-HBTSopt row with them (under the
+without reduction losses and every row with them (under the
 Theorem 4.2 bounds, with all N parties signing for N <= 64), compares the sizes
 with those printed in Tables 6 and 7, and records how close each honest
 signature came to each bound, in `lhbts-benchmarks.json`. Running times come
@@ -298,6 +288,6 @@ vendored. The following are design and experimental references:
 Tests compare the NTT against independent schoolbook convolution, exhaust small
 rounding domains, check Gaussian distribution sanity and large-width precision,
 and independently check Shamir reconstruction, exact mask cancellation, both
-aggregate response equations, optimized hint recovery, malformed encodings,
+aggregate response equations, hint recovery, malformed encodings,
 tampering, and one-use state. Functional tests do not establish cryptographic
 security or a concrete attack cost.

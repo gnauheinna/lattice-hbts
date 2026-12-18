@@ -16,18 +16,15 @@ python3 bench-compare/compare.py --only lhbts-portable,lhbts-armv8-sha3 \
 ```
 
 `--lhbts-rows` picks the parameter rows of our core (default
-`base,opt,opt-losses,opt-losses-tA`). The paper reports `opt` and `opt-losses`;
+`opt,opt-losses,opt-losses-tA`). The paper reports `opt` and `opt-losses`;
 the script keeps the others:
 
-| Row             | Parameters                                           | In the paper     | Label in the tables          |
-| --------------- | ---------------------------------------------------- | ---------------- | ---------------------------- |
-| `opt`           | Table 6, Q_H = 2^60                                  | Tables 4 and 5   | L-HBTSopt                    |
-| `opt-losses`    | Table 7 (with reduction losses), Q_H = 2^60          | Table 4          | L-HBTSopt, losses            |
-| `opt-tA`        | Table 6, Q_H ≤ t_A                                   | not timed        | L-HBTSopt, Q_H ≤ t_A         |
-| `opt-losses-tA` | Table 7, Q_H ≤ t_A                                   | not timed        | L-HBTSopt, losses, Q_H ≤ t_A |
-| `base`          | the earlier variant without bit dropping, Q_H = 2^60 | not in the paper | L-HBTS                       |
-
-The paper's L-HBTS is L-HBTSopt here, the construction with bit dropping.
+| Row             | Parameters                                  | In the paper   | Label in the tables       |
+| --------------- | ------------------------------------------- | -------------- | ------------------------- |
+| `opt`           | Table 6, Q_H = 2^60                         | Tables 4 and 5 | L-HBTS                    |
+| `opt-losses`    | Table 7 (with reduction losses), Q_H = 2^60 | Table 4        | L-HBTS, losses            |
+| `opt-tA`        | Table 6, Q_H ≤ t_A                          | not timed      | L-HBTS, Q_H ≤ t_A         |
+| `opt-losses-tA` | Table 7, Q_H ≤ t_A                          | not timed      | L-HBTS, losses, Q_H ≤ t_A |
 
 The script needs `git`, `make`, a C compiler, `python3` and Go, and about 8 GB
 of free memory for Ringtail at N = 1024 (it peaked at 5.5 GB). It works on
@@ -80,17 +77,20 @@ could not sleep:
 caffeinate -ims zsh -c '
 D=$(date +%F)
 python3 -u bench-compare/compare.py --only lhbts-armv8-sha3,lhbts-portable,traccoon \
-    --lhbts-rows base,opt,opt-tA,opt-losses,opt-losses-tA \
+    --lhbts-rows opt,opt-tA,opt-losses,opt-losses-tA \
     --runs 4:100,16:100,64:100,256:100,1024:10 --out benchmark-results/comparison-$D
 python3 -u bench-compare/compare.py --only ringtail \
     --runs 4:50,16:50,64:20,256:4,1024:2 --out benchmark-results/comparison-$D-ringtail
 '
 ```
 
-The run also timed the rows the paper does not report (`base`, `opt-tA` and
-`opt-losses-tA`); they are in `results.json` but not below. The load average
-was 1.8–3.5 before every step. (`results.json` marks the tree as modified only
-because untracked result folders were present.)
+The run also timed the rows the paper does not report (`opt-tA` and
+`opt-losses-tA`); they are in `results.json` but not below. It also timed an
+earlier variant without bit dropping (row `base`), which the code no longer
+has; its `summary.md` labels that variant L-HBTS and the paper's scheme
+L-HBTSopt. The load average was 1.8–3.5 before every step. (`results.json`
+marks the tree as modified only because untracked result folders were
+present.)
 
 ### Signing time per party
 
@@ -103,8 +103,8 @@ Mean per party, T = N, every signature verified:
 
 | Signing per party            | N = 4             | N = 16           | N = 64           | N = 256         | N = 1024        |
 | ---------------------------- | ----------------- | ---------------- | ---------------- | --------------- | --------------- |
-| L-HBTSopt, SHA3 instructions | 1.57 ms           | 2.07 ms          | 3.79 ms          | 10.7 ms         | 38.9 ms         |
-| L-HBTSopt, portable          | 1.76 ms           | 2.59 ms          | 5.84 ms          | 18.5 ms         | 70.0 ms         |
+| L-HBTS, SHA3 instructions    | 1.57 ms           | 2.07 ms          | 3.79 ms          | 10.7 ms         | 38.9 ms         |
+| L-HBTS, portable             | 1.76 ms           | 2.59 ms          | 5.84 ms          | 18.5 ms         | 70.0 ms         |
 | Threshold Raccoon            | 1.45 ms           | 2.80 ms          | 8.16 ms          | 29.5 ms         | 122 ms          |
 | Ringtail                     | 66.8 ms (2.48 ms) | 104 ms (7.78 ms) | 268 ms (28.1 ms) | 936 ms (110 ms) | 3.64 s (436 ms) |
 
@@ -120,8 +120,8 @@ KeyGen is the dealer's total, with total ÷ N in parentheses.
 
 | At N = T = 1024              | Rounds per party            | Combine | Verify  | KeyGen (÷ N)     |
 | ---------------------------- | --------------------------- | ------- | ------- | ---------------- |
-| L-HBTSopt, SHA3 instructions | 1.59 ms + 37.3 ms           | 3.41 ms | 66.8 µs | 4.89 s (4.78 ms) |
-| L-HBTSopt, portable          | 1.74 ms + 68.2 ms           | 3.44 ms | 73.4 µs | 4.90 s (4.78 ms) |
+| L-HBTS, SHA3 instructions    | 1.59 ms + 37.3 ms           | 3.41 ms | 66.8 µs | 4.89 s (4.78 ms) |
+| L-HBTS, portable             | 1.74 ms + 68.2 ms           | 3.44 ms | 73.4 µs | 4.90 s (4.78 ms) |
 | Threshold Raccoon            | 21.7 ms + 22.9 ms + 76.9 ms | 11.1 ms | 170 µs  | 2.01 s (1.96 ms) |
 | Ringtail                     | 1.07 s + 2.13 s + 436 ms    | 1.68 ms | 622 µs  | 434 ms (424 µs)  |
 
@@ -169,19 +169,19 @@ Mean per party, T = N; all signing is online.
 
 | Signing per party              | N = 4   | N = 16  | N = 64  | N = 256 | N = 1024 |
 | ------------------------------ | ------- | ------- | ------- | ------- | -------- |
-| L-HBTSopt, losses, portable    | 3.60 ms | 4.80 ms | 10.4 ms | 31.7 ms | 121 ms   |
-| L-HBTSopt, losses, SHA3 instr. | 3.21 ms | 3.92 ms | 7.23 ms | 19.4 ms | 71.5 ms  |
-| L-HBTSopt, portable            | 1.76 ms | 2.59 ms | 5.84 ms | 18.5 ms | 70.0 ms  |
-| L-HBTSopt, SHA3 instr.         | 1.57 ms | 2.07 ms | 3.79 ms | 10.7 ms | 38.9 ms  |
+| L-HBTS, losses, portable       | 3.60 ms | 4.80 ms | 10.4 ms | 31.7 ms | 121 ms   |
+| L-HBTS, losses, SHA3 instr.    | 3.21 ms | 3.92 ms | 7.23 ms | 19.4 ms | 71.5 ms  |
+| L-HBTS, portable               | 1.76 ms | 2.59 ms | 5.84 ms | 18.5 ms | 70.0 ms  |
+| L-HBTS, SHA3 instr.            | 1.57 ms | 2.07 ms | 3.79 ms | 10.7 ms | 38.9 ms  |
 | Threshold Raccoon (no losses)  | 1.45 ms | 2.80 ms | 8.16 ms | 29.5 ms | 122 ms   |
 
 ### Details at N = T = 1024, with losses
 
 | At N = T = 1024                 | Rounds per party  | Combine | Verify  | KeyGen (÷ N)     |
 | ------------------------------- | ----------------- | ------- | ------- | ---------------- |
-| L-HBTSopt, losses, portable     | 3.49 ms + 117 ms  | 7.26 ms | 174 µs  | 9.28 s (9.06 ms) |
-| L-HBTSopt, losses, SHA3 instr.  | 3.26 ms + 68.2 ms | 7.16 ms | 160 µs  | 9.28 s (9.06 ms) |
-| L-HBTSopt, portable (no losses) | 1.74 ms + 68.2 ms | 3.44 ms | 73.4 µs | 4.90 s (4.78 ms) |
+| L-HBTS, losses, portable        | 3.49 ms + 117 ms  | 7.26 ms | 174 µs  | 9.28 s (9.06 ms) |
+| L-HBTS, losses, SHA3 instr.     | 3.26 ms + 68.2 ms | 7.16 ms | 160 µs  | 9.28 s (9.06 ms) |
+| L-HBTS, portable (no losses)    | 1.74 ms + 68.2 ms | 3.44 ms | 73.4 µs | 4.90 s (4.78 ms) |
 
 ### What the losses cost
 

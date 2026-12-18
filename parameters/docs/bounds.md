@@ -4,7 +4,7 @@
 > - **Widths:** Table 1 (`figures/parameter-table.tex`), in the paper's s-convention, with σ_r = B_c√(2παQ₂) and σ_r′ = √(2παQ₂γ_c).
 > - **B_c:** eq. `iuf-shift-cutoff`, with t = ln(Q_Hb·Q_Hc/η).
 > - **Verification bounds:** β_z, β_z′ and β_h as in Table 1, with E_j = 2^{ν_j} − 1.
-> - **Public-key rounding (L-HBTSopt):** t is published rounded by ν_pk bits. E_pk = γ_c(2^{ν_pk} − 1) is added to the error terms of β_z and β_h, and √(dn)·E_pk is added once more to β_z in β_msis.
+> - **Public-key rounding:** t is published rounded by ν_pk bits. E_pk = γ_c(2^{ν_pk} − 1) is added to the error terms of β_z and β_h, and √(dn)·E_pk is added once more to β_z in β_msis.
 > - **MSIS radius:** β_msis from Theorems 4.2/4.3.
 > - **Collision term:** C(Q₁,2)·(ξ^{(ν₁)})^{dn}, with ξ^{(ν₁)} ≤ 3·2^{ν₁−1}(1/σ_r + 1/q).
 > - **Targets:** `required_bits`, derived from the theorems and the forking lemma `lem:selftarget-msis-hardness`. See the README section "Paper model".

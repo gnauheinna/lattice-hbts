@@ -3,10 +3,9 @@
 The fast implementation in this repository, and the source of the paper's
 running times (Section 7); the [top-level README](../README.md) has a reader
 guide, and the Python reference is the version to read next to the paper. It
-implements the arithmetic and protocol operations of L-HBTSopt (the paper's
-L-HBTS, with bit dropping, Fig. 3) and of L-HBTS (an earlier variant without
-bit dropping, which the paper no longer contains), for timings that can be
-compared with compiled implementations of other schemes. It is compatible byte for byte with the Python reference in
+implements the arithmetic and protocol operations of the paper's L-HBTS (with
+bit dropping, Fig. 3), for timings that can be compared with compiled
+implementations of other schemes. It is compatible byte for byte with the Python reference in
 [`../lhbts`](../lhbts/README.md): same random-oracle instantiations (`H_A`,
 `H_b`, `H_c`, `H_msk` over SHAKE256), framing, packing, rounding, and the exact
 Gaussian sampler, which consumes randomness exactly as the reference does.
@@ -83,7 +82,7 @@ part, an event of probability `e^(-2^40)`. It is variable time.
 ## What the checks cover
 
 For each parameter set in `gen_vectors.py` (toy, exploratory, rows without
-reduction losses (Table 6, and L-HBTS) including both N = 1024 settings, two
+reduction losses (Table 6) including both N = 1024 settings, two
 Table 7 rows with reduction losses (the largest modulus, `q < 2^59`, and
 variance, `v_r` near `2^90`, at N = 1024; and a full signer set at N = 4 with
 `gamma_c = 63`), and toy sets with moduli just
@@ -127,20 +126,20 @@ largest input.
 
 ## Timings
 
-`make bench` runs each operation on the prior-work L-HBTSopt and running-time
-L-HBTS rows at N = 1024, after checking that the timed calls reproduce the
+`make bench` runs each operation on the prior-work and running-time rows of
+Table 6 at N = 1024, after checking that the timed calls reproduce the
 reference outputs. Sign1 is timed in full, drawing from an OS-seeded
 generator; most of its cost is Gaussian sampling (about 5,400 coefficients per
 party).
 
 It then runs complete full-threshold sessions, T = N, for the prior-work
-rows without reduction losses (Table 6) at N = 4, 16, 64, 256, and 1024 (both
-variants), as Threshold Raccoon and Ringtail report theirs. `make bench-losses`
+rows without reduction losses (Table 6) at N = 4, 16, 64, 256, and 1024, as
+Threshold Raccoon and Ringtail report theirs. `make bench-losses`
 runs the same sessions for the Table 7 rows, the parameters with reduction
-losses (L-HBTSopt, both query-count settings), after timing each operation at
+losses (both query-count settings), after timing each operation at
 the prior-work N = 1024 row of Table 7. `gen_vectors.py` writes a parameter
-file for every row of Tables 6 and 7 (and of L-HBTS) with T = N
-(`build/params/paper-<setting>-<variant>-N<n>.params`
+file for every row of Tables 6 and 7 with T = N
+(`build/params/paper-<setting>-opt-N<n>.params`
 and `paper-losses-<setting>-opt-N<n>.params`: parameters, bounds, variances,
 and parameter identifier, without keys). For each, the dealer
 generates keys for all N parties (Shamir sharing of degree N - 1; this one-time
@@ -164,6 +163,6 @@ runs the same sessions next to Threshold Raccoon and Ringtail on one machine.
 Its README has the results on an Apple M4.
 
 For large `|SS|`, Sign2 is dominated by expanding the `2(|SS| - 1)` pairwise
-masks with SHAKE256 (about 40 MB at `|SS| = 1024` for L-HBTSopt) and hashing
+masks with SHAKE256 (about 40 MB at `|SS| = 1024`) and hashing
 the transcript of all first-round messages, so the Keccak backend, and the
 choice of XOF for `H_msk`, matter for comparisons.
